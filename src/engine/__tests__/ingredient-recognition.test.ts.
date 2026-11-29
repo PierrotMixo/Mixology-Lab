@@ -1,0 +1,48 @@
+
+import { describe, expect, it } from 'vitest'
+
+import {
+  recognizeIngredientInputs,
+} from '../ingredient-recognition'
+
+describe('Reconnaissance des ingrédients', () => {
+  it('reconnaît un ingrédient par son nom', () => {
+    const result = recognizeIngredientInputs('Gin')
+
+    expect(result).toHaveLength(1)
+    expect(result[0].confidence).toBe('confirmed')
+  })
+
+  it('reconnaît un ingrédient par un alias', () => {
+    const result = recognizeIngredientInputs('London Dry Gin')
+
+    expect(result[0].confidence).toBe('confirmed')
+  })
+
+  it('ignore les doublons après normalisation', () => {
+    const result = recognizeIngredientInputs(
+      'Citron vert, citron vert, LIME'
+    )
+
+    expect(result).toHaveLength(1)
+  })
+
+  it('identifie un ingrédient inconnu', () => {
+    const result = recognizeIngredientInputs(
+      'Ingrédient totalement inventé'
+    )
+
+    expect(result).toHaveLength(1)
+    expect(result[0].confidence).toBe('unknown')
+  })
+
+  it('propose des suggestions pour un ingrédient inconnu proche', () => {
+    const result = recognizeIngredientInputs('genievre')
+
+    expect(result[0].confidence).toBe('unknown')
+
+    if (result[0].confidence === 'unknown') {
+      expect(result[0].suggestions.length).toBeGreaterThan(0)
+    }
+  })
+})
