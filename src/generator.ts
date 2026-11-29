@@ -9,6 +9,9 @@ import {
 } from './engine/ingredients'
 
 import { compareIngredients } from './engine/pairing'
+import {
+  recognizeIngredientInputs,
+} from './engine/ingredient-recognition'
 
 import {
   compareAromaProfiles,
