@@ -3,6 +3,7 @@ import { BookOpen, Bookmark, BookmarkCheck, FlaskConical, Search, Sparkles, Plus
 import { classics, profiles } from './data'
 import { generateRecipes } from './generator'
 import type { Recipe } from './types'
+import { recognizeIngredientInputs } from './engine/ingredient-recognition'
 
 type Tab = 'create' | 'bar' | 'library' | 'lab' | 'saved'
 type BarItem = { id:string; name:string; brand:string; reference:string; category:string; abv:string; volume:string; notes:string; photoName?:string }
@@ -27,6 +28,10 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [ingredientText, setIngredientText] = useState('')
   const [notice, setNotice] = useState('')
+  const ingredientRecognition = useMemo(
+    () => recognizeIngredientInputs(ingredientText),
+    [ingredientText]
+  )
 
   const save = (recipe: Recipe) => {
     const next = saved.some(r => r.id === recipe.id) ? saved.filter(r => r.id !== recipe.id) : [recipe, ...saved]
@@ -34,7 +39,7 @@ export default function App() {
     setNotice(next.some(r => r.id === recipe.id) ? 'Recette ajoutée aux favoris' : 'Recette retirée des favoris')
     window.setTimeout(() => setNotice(''), 2200)
   }
-  
+
 const make = () => {
   const generated = generateRecipes(
     kind,
@@ -62,7 +67,7 @@ const make = () => {
     if (!barItems.length) { setNotice('Ajoute d’abord quelques produits dans Mon Bar'); window.setTimeout(()=>setNotice(''),2200); return }
     const bases=spirits.length?spirits:barItems.slice(0,3)
     const recipes=bases.slice(0,5).map((base,i)=>{ const mod=modifiers[i%Math.max(1,modifiers.length)]; const mix=mixers[i%Math.max(1,mixers.length)]; const ingredients=[{name:base.name+(base.brand?' · '+base.brand:'') ,amount:'50 ml'},...(mod?[{name:mod.name+(mod.brand?' · '+mod.brand:''),amount:'15 ml'}]:[]),...(mix?[{name:mix.name+(mix.brand?' · '+mix.brand:''),amount:'20 ml'}]:[])]; return {id:`stock-${base.id}-${i}`,name:`${base.brand||base.name} · création ${i+1}`,type:'cocktail' as const,category:'Création à partir de Mon Bar',profile:['Inventaire personnel'],strength:'À équilibrer',ingredients,method:['Préparer les ingrédients selon leurs caractéristiques.','Assembler au shaker ou au verre à mélange selon le profil recherché.','Goûter, ajuster l’équilibre et la dilution avant service.'],glass:'À définir selon la recette',garnish:'À définir selon les ingrédients',notes:'Piste de création basée sur les produits enregistrés. Cette proposition est une base de travail, pas une recette validée. Vérifier les dosages, l’équilibre et la sécurité avant service.',original:true} satisfies Recipe })
-    setStockRecipes(recipes); setTab('bar')
+        setStockRecipes(recipes); setTab('bar')
   }
   const nav = [
     {id:'create' as Tab,label:'Créer',icon:Sparkles},
@@ -90,6 +95,54 @@ const make = () => {
           <div className="segmented">{[{id:'light',label:'Léger'},{id:'balanced',label:'Équilibré'},{id:'strong',label:'Puissant'}].map(s=><button key={s.id} className={strength===s.id?'chosen':''} onClick={()=>setStrength(s.id)}>{s.label}</button>)}</div>
           <label className="field-label" htmlFor="ingredients">04 / INGRÉDIENTS À EXPLORER <span className="optional">OPTIONNEL</span></label>
           <textarea id="ingredients" value={ingredientText} onChange={e=>setIngredientText(e.target.value)} placeholder="Ex. : gin, citron vert, basilic, Chartreuse..." rows={2}/>
+          {ingredientRecognition.length > 0 && (
+            <div className="notes">
+              <strong>Vérification des ingrédients</strong>
+              {ingredientRecognition.map((item, index) => (
+                <div key={item.normalized + '-' + index} style={{ marginTop: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+                    <strong>{item.input}</strong>
+                    <span>{item.confidence === 'confirmed' ? 'Reconnu' : 'À vérifier'}</span>
+                  </div>
+                  {item.confidence === 'unknown' && (
+                    <div>
+                      {item.suggestions.length > 0 ? (
+                        <>
+                          <p className="microcopy">Correspondances possibles. Choisis uniquement si l’ingrédient proposé est bien le tien.</p>
+                          {item.suggestions.map(suggestion => (
+                            <button
+                              key={suggestion.id}
+                              type="button"
+                              className="secondary-btn"
+                              style={{ width: '100%', marginTop: '7px', justifyContent: 'flex-start' }}
+                              onClick={() => {
+                                setIngredientText(current =>
+                                  current
+                                    .split(/([,;\n])/)
+                                    .map(part => {
+                                      const trimmed = part.trim()
+                                      return trimmed === item.input
+                                        ? part.replace(trimmed, suggestion.name)
+                                        : part
+                                    })
+                                    .join('')
+                                                                                )
+                              }}
+                            >
+                              Utiliser « {suggestion.name} »
+                            </button>
+                          ))}
+                        </>
+                      ) : (
+                        <p className="microcopy">Aucune correspondance fiable. Cet ingrédient ne sera pas utilisé dans la génération pour le moment.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <p className="microcopy">Les ingrédients reconnus seront transmis au générateur. Une suggestion n’est utilisée qu’après ta sélection.</p>
+            </div>
+          )}
           <button className="primary-btn" onClick={make}><Sparkles size={17}/> Générer 5 créations</button>
           <p className="microcopy">Génération locale de démonstration · aucune connexion requise</p>
         </div>
@@ -103,7 +156,7 @@ const make = () => {
         {stockRecipes.length>0 && <><div className="section-head"><div><div className="eyebrow">INVENTORY IDEAS</div><h2>Pistes avec ton stock</h2></div><span className="count">{stockRecipes.length} IDÉES</span></div><div className="recipe-grid">{stockRecipes.map(r=><RecipeCard key={r.id} recipe={r} saved={saved.some(s=>s.id===r.id)} onOpen={()=>setSelected(r)} onSave={()=>save(r)}/>)}</div><p className="microcopy">Ces pistes utilisent les produits enregistrés. Les proportions et associations restent à valider par dégustation.</p></>}
         {showAdd && <div className="modal-backdrop" onClick={()=>setShowAdd(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">PERSONAL INVENTORY</div><h2>Ajouter un produit</h2></div><button className="icon-btn" onClick={()=>setShowAdd(false)}><X size={20}/></button></div>
           <label className="field-label">PHOTO DE L’ÉTIQUETTE <span className="optional">FACULTATIF</span></label><label className="photo-upload"><Camera size={18}/><span>{photoPreview?'Photo sélectionnée':'Prendre ou choisir une photo'}</span><input type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files?.[0]; if(f){const reader=new FileReader();reader.onload=()=>setPhotoPreview(String(reader.result||''));reader.readAsDataURL(f)}}}/></label>{photoPreview && <img className="label-preview" src={photoPreview} alt="Aperçu de l’étiquette"/>}
-          <p className="microcopy">La photo sert de référence visuelle. La lecture automatique de l’étiquette nécessitera le branchement du moteur de reconnaissance ; vérifie les informations saisies.</p>
+                    <p className="microcopy">La photo sert de référence visuelle. La lecture automatique de l’étiquette nécessitera le branchement du moteur de reconnaissance ; vérifie les informations saisies.</p>
           <label className="field-label">NOM DU PRODUIT *</label><input className="form-input" value={barForm.name} onChange={e=>setBarForm({...barForm,name:e.target.value})} placeholder="Ex. London Dry Gin"/>
           <label className="field-label">MARQUE</label><input className="form-input" value={barForm.brand} onChange={e=>setBarForm({...barForm,brand:e.target.value})} placeholder="Ex. Tanqueray"/>
           <label className="field-label">RÉFÉRENCE / CUVÉE</label><input className="form-input" value={barForm.reference} onChange={e=>setBarForm({...barForm,reference:e.target.value})} placeholder="Ex. No. Ten, London Dry..."/>
@@ -116,7 +169,7 @@ const make = () => {
       {tab==='library' && <section className="view"><div className="eyebrow">THE REFERENCE COLLECTION</div><h1>La <em>bibliothèque.</em></h1><p className="lead">Des repères classiques pour nourrir la créativité.</p><div className="searchbox"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher une recette ou un profil"/></div><div className="library-list">{library.map(r=><button className="library-row" key={r.id} onClick={()=>setSelected(r)}><div><strong>{r.name}</strong><span>{r.category} · {r.profile.join(' / ')}</span></div><ChevronRight size={18}/></button>)}</div><p className="microcopy">Bibliothèque initiale de démonstration. Les recettes et leurs variantes doivent être vérifiées avec vos références professionnelles avant mise à la carte.</p></section>}
       {tab==='lab' && <section className="view"><div className="eyebrow">EXPERIMENTATION STUDIO</div><h1>Le <em>laboratoire.</em></h1><p className="lead">Une zone de travail pour transformer une idée en protocole reproductible.</p><div className="lab-cards">{[['Infusions & macérations','Temps, température, extraction aromatique.'],['Cordials & shrubs','Acidité, sucre, conservation et équilibre.'],['Clarification','Texture, limpidité et stabilité.'],['Carbonatation','Bulles, pression et service.']].map(([a,b])=><div className="lab-card" key={a}><FlaskConical size={19}/><div><strong>{a}</strong><p>{b}</p></div></div>)}</div><button className="primary-btn" onClick={()=>{setKind('cocktail');setProfile('herbacé');setStrength('balanced');make()}}><Sparkles size={17}/> Générer une piste expérimentale</button><div className="safety-note"><strong>Rigueur professionnelle</strong><p>Documenter les lots, les dates, les températures et les conditions de conservation. Ne pas servir une préparation dont la stabilité ou la sécurité alimentaire n’a pas été validée.</p></div></section>}
       {tab==='saved' && <section className="view"><div className="eyebrow">YOUR PERSONAL ARCHIVE</div><h1>Vos <em>favoris.</em></h1><p className="lead">Votre collection de recettes, conservée sur cet appareil.</p>{saved.length===0?<div className="empty"><Bookmark size={28}/><strong>Votre collection commence ici.</strong><p>Enregistrez une recette depuis une fiche pour la retrouver ici.</p></div>:<div className="recipe-grid">{saved.map(r=><RecipeCard key={r.id} recipe={r} saved onOpen={()=>setSelected(r)} onSave={()=>save(r)}/>)}</div>}<button className="text-btn danger" onClick={()=>{if(confirm('Effacer tous les favoris enregistrés sur cet appareil ?')){setSaved([]);localStorage.removeItem('mixology-saved')}}}><Trash2 size={15}/> Effacer les favoris</button></section>}
-    </main>
+          </main>
     <footer><span>MIXOLOGY LAB</span><span>CRAFTED FOR BARTENDERS · V2.0</span></footer>
     {notice && <div className="toast">{notice}</div>}
     {selected && <RecipeModal recipe={selected} isSaved={saved.some(r=>r.id===selected.id)} onClose={()=>setSelected(null)} onSave={()=>save(selected)}/>}
