@@ -89,16 +89,13 @@ export function recognizeIngredientInputs(
 
 for (const value of values) {
   const normalized = normalizeIngredientName(value)
-
-  if (!normalized) continue
-
   const ingredient = findIngredient(value)
 
   const uniqueKey = ingredient
     ? normalizeIngredientName(ingredient.name)
     : normalized
 
-  if (!uniqueValues.has(uniqueKey)) {
+  if (normalized && !uniqueValues.has(uniqueKey)) {
     uniqueValues.set(uniqueKey, value)
   }
 }
