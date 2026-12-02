@@ -87,14 +87,21 @@ export function recognizeIngredientInputs(
 
   const uniqueValues = new Map<string, string>()
 
-  for (const value of values) {
-    const normalized = normalizeIngredientName(value)
+for (const value of values) {
+  const normalized = normalizeIngredientName(value)
 
-    if (normalized && !uniqueValues.has(normalized)) {
-      uniqueValues.set(normalized, value)
-    }
+  if (!normalized) continue
+
+  const ingredient = findIngredient(value)
+
+  const uniqueKey = ingredient
+    ? normalizeIngredientName(ingredient.name)
+    : normalized
+
+  if (!uniqueValues.has(uniqueKey)) {
+    uniqueValues.set(uniqueKey, value)
   }
-
+}
   return Array.from(uniqueValues.values()).map(value => {
     const normalized = normalizeIngredientName(value)
     const ingredient = findIngredient(value)
