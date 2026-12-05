@@ -1213,11 +1213,17 @@ export const ingredients: Ingredient[] = [
 ]
 
 export function normalizeIngredientName(value: string): string {
-  return value
+  const normalized = value
     .trim()
     .toLocaleLowerCase('fr')
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const aliases: Record<string, string> = {
+    lime: 'citron vert',
+  };
+
+  return aliases[normalized] ?? normalized;
 }
 
 export function findIngredient(query: string): Ingredient | undefined {
