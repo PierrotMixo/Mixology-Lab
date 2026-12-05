@@ -143,20 +143,57 @@ function getSuggestions(
  *
  * Les doublons sont supprimés.
  */
+
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
   const values = input
-    .split(/[;,\n]+/)
+    .split(/[,;\n]+/)
     .map(value => value.trim())
     .filter(Boolean)
 
-  const uniqueValues = new Map<
-    string,
-    {
-      value: string
-      ingredient?: Ingredient
+  const seenIngredientIds = new Set<string>()
+  const seenUnknownNames = new Set<string>()
+  const results: IngredientRecognition[] = []
+
+  for (const value of values) {
+    const normalized = normalizeIngredientName(value)
+
+    if (!normalized) continue
+
+    const ingredient = findIngredient(value)
+
+    if (ingredient) {
+      if (seenIngredientIds.has(ingredient.id)) continue
+
+      seenIngredientIds.add(ingredient.id)
+
+      results.push({
+        input: value,
+        normalized,
+        confidence: 'confirmed',
+        ingredient,
+        suggestions: [],
+      })
+
+      continue
     }
+
+    if (seenUnknownNames.has(normalized)) continue
+
+    seenUnknownNames.add(normalized)
+
+    results.push({
+      input: value,
+      normalized,
+      confidence: 'unknown',
+      suggestions: getSuggestions(value),
+    })
+  }
+
+  return results
+}
+
   >()
 
   for (const value of values) {
