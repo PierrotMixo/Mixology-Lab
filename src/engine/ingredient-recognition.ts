@@ -77,46 +77,51 @@ function scoreSuggestion(
   }
 
   for (const alias of aliases) {
-    if (alias === query) {
-      score = Math.max(score, 100)
-    } else if (alias.startsWith(query)) {
-      score = Math.max(score, 85)
-    } else if (
-      alias.includes(query) ||
-      query.includes(alias)
-    ) {
-      score = Math.max(score, 65)
+   export function recognizeIngredientInputs(
+  input: string
+): IngredientRecognition[] {
+  const values = input
+    .split(/[,;\n]+/)
+    .map(value => value.trim())
+    .filter(Boolean)
+
+  const uniqueValues = new Map<string, string>()
+
+  for (const value of values) {
+    const normalized = normalizeIngredientName(value)
+    const ingredient = findIngredient(value)
+
+    const key = ingredient
+      ? `ingredient:${ingredient.id}`
+      : `unknown:${normalized}`
+
+    if (normalized && !uniqueValues.has(key)) {
+      uniqueValues.set(key, value)
     }
   }
 
-  for (const aroma of aromas) {
-    if (
-      aroma &&
-      (aroma.includes(query) || query.includes(aroma))
-    ) {
-      score = Math.max(score, 30)
+  return Array.from(uniqueValues.values()).map(value => {
+    const normalized = normalizeIngredientName(value)
+    const ingredient = findIngredient(value)
+
+    if (ingredient) {
+      return {
+        input: value,
+        normalized,
+        confidence: 'confirmed',
+        ingredient,
+        suggestions: [],
+      }
     }
-  }
 
-  return score
-}
-
-/**
- * Génère des suggestions pertinentes et sans doublons.
- */
-function getSuggestions(
-  value: string,
-  limit = 3
-): Ingredient[] {
-  const query = normalize(value)
-
-  if (!query) return []
-
-  const unique = new Map<string, Ingredient>()
-
-  for (const ingredient of ingredients) {
-    const key = normalize(ingredient.name)
-
+    return {
+      input: value,
+      normalized,
+      confidence: 'unknown',
+      suggestions: getSuggestions(value),
+    }
+  })
+   } 
     if (!key || unique.has(key)) continue
 
     unique.set(key, ingredient)
