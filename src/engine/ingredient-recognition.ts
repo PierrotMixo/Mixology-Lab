@@ -1,6 +1,7 @@
 
 import {
-  ingredients,
+  findIngredient,
+  searchIngredients,
   normalizeIngredientName,
   type Ingredient,
 } from './ingredients'
@@ -21,137 +22,66 @@ export type IngredientRecognition =
     }
 
 /**
- * Normalise une valeur pour les comparaisons.
+ * Normalise une entrée utilisateur.
  */
 function normalize(value: string): string {
   return normalizeIngredientName(value.trim())
 }
 
 /**
- * Recherche un ingrédient par son nom exact
- * ou par l'un de ses alias.
+ * Recherche un ingrédient reconnu dans le catalogue.
  */
 function resolveIngredient(
   value: string
 ): Ingredient | undefined {
+  const normalized = normalize(value)
+
+  if (!normalized) return undefined
+
+  return findIngredient(value)
+}
+
+/**
+ * Génère des suggestions sans doublons.
+ */
+function getSuggestions(
+  value: string,
+  limit = 3
+): Ingredient[] {
   const query = normalize(value)
 
-  if (!query) return undefined
+  if (!query) return []
 
-  return ingredients.find(ingredient => {
-    const name = normalize(ingredient.name)
+  const results = searchIngredients(value)
+  const unique = new Map<string, Ingredient>()
 
-    const aliases = (ingredient.aliases ?? [])
-      .map(normalize)
-      .filter(Boolean)
+  for (const ingredient of results) {
+    if (!ingredient?.id) continue
 
-    return name === query || aliases.includes(query)
-  })
+    if (!unique.has(ingredient.id)) {
+      unique.set(ingredient.id, ingredient)
+    }
+  }
+
+  return Array.from(unique.values()).slice(0, limit)
 }
 
 /**
- * Calcule la pertinence d'une suggestion.
- */
-function scoreSuggestion(
-  ingredient: Ingredient,
-  query: string
-): number {
-  const name = normalize(ingredient.name)
-
-  const aliases = (ingredient.aliases ?? [])
-    .map(normalize)
-    .filter(Boolean)
-
-  const aromas = (ingredient.aromas ?? [])
-    .map(normalize)
-    .filter(Boolean)
-
-  let score = 0
-
-  if (name === query) {
-    score = 100
-  } else if (name.startsWith(query)) {
-    score = 85
-  } else if (name.includes(query)) {
-    score = 75
-  }
-
-  for (const alias of aliases) {
-   export function recognizeIngredientInputs(
-  input: string
-): IngredientRecognition[] {
-  const values = input
-    .split(/[,;\n]+/)
-    .map(value => value.trim())
-    .filter(Boolean)
-
-  const uniqueValues = new Map<string, string>()
-
-  for (const value of values) {
-    const normalized = normalizeIngredientName(value)
-    const ingredient = findIngredient(value)
-
-    const key = ingredient
-      ? `ingredient:${ingredient.id}`
-      : `unknown:${normalized}`
-
-    if (normalized && !uniqueValues.has(key)) {
-      uniqueValues.set(key, value)
-    }
-  }
-
-  return Array.from(uniqueValues.values()).map(value => {
-    const normalized = normalizeIngredientName(value)
-    const ingredient = findIngredient(value)
-
-    if (ingredient) {
-      return {
-        input: value,
-        normalized,
-        confidence: 'confirmed',
-        ingredient,
-        suggestions: [],
-      }
-    }
-
-    return {
-      input: value,
-      normalized,
-      confidence: 'unknown',
-      suggestions: getSuggestions(value),
-    }
-  })
-   } 
-    if (!key || unique.has(key)) continue
-
-    unique.set(key, ingredient)
-  }
-
-  return Array.from(unique.values())
-    .map(ingredient => ({
-      ingredient,
-      score: scoreSuggestion(ingredient, query),
-    }))
-    .filter(result => result.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(result => result.ingredient)
-}
-
-/**
- * Reconnaît les ingrédients saisis par l'utilisateur.
+ * Reconnaît les ingrédients saisis.
  *
  * Séparateurs acceptés :
  * - virgule
  * - point-virgule
  * - retour à la ligne
  *
- * Les doublons sont supprimés.
+ * Les doublons sont supprimés par identifiant
+ * lorsqu'un ingrédient est reconnu.
  */
-
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
+  if (!input.trim()) return []
+
   const values = input
     .split(/[,;\n]+/)
     .map(value => value.trim())
@@ -159,17 +89,20 @@ export function recognizeIngredientInputs(
 
   const seenIngredientIds = new Set<string>()
   const seenUnknownNames = new Set<string>()
+
   const results: IngredientRecognition[] = []
 
   for (const value of values) {
-    const normalized = normalizeIngredientName(value)
+    const normalized = normalize(value)
 
     if (!normalized) continue
 
-    const ingredient = findIngredient(value)
+    const ingredient = resolveIngredient(value)
 
     if (ingredient) {
-      if (seenIngredientIds.has(ingredient.id)) continue
+      if (seenIngredientIds.has(ingredient.id)) {
+        continue
+      }
 
       seenIngredientIds.add(ingredient.id)
 
@@ -184,7 +117,9 @@ export function recognizeIngredientInputs(
       continue
     }
 
-    if (seenUnknownNames.has(normalized)) continue
+    if (seenUnknownNames.has(normalized)) {
+      continue
+    }
 
     seenUnknownNames.add(normalized)
 
@@ -197,49 +132,4 @@ export function recognizeIngredientInputs(
   }
 
   return results
-}
-
-  >()
-
-  for (const value of values) {
-    const normalized = normalize(value)
-
-    if (!normalized) continue
-
-    const ingredient = resolveIngredient(value)
-
-    const key = ingredient
-      ? `ingredient:${ingredient.id}`
-      : `unknown:${normalized}`
-
-    if (!uniqueValues.has(key)) {
-      uniqueValues.set(key, {
-        value,
-        ingredient,
-      })
-    }
-  }
-
-  return Array.from(uniqueValues.values()).map(
-    ({ value, ingredient }) => {
-      const normalized = normalize(value)
-
-      if (ingredient) {
-        return {
-          input: value,
-          normalized,
-          confidence: 'confirmed',
-          ingredient,
-          suggestions: [],
-        }
-      }
-
-      return {
-        input: value,
-        normalized,
-        confidence: 'unknown',
-        suggestions: getSuggestions(value),
-      }
-    }
-  )
 }
