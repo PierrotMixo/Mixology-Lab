@@ -1225,7 +1225,6 @@ export function normalizeIngredientName(value: string): string {
 
   return aliases[normalized] ?? normalized;
 }
-
 export function findIngredient(query: string): Ingredient | undefined {
   const normalized = normalizeIngredientName(query)
 
