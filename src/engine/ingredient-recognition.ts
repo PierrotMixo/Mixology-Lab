@@ -30,9 +30,6 @@ function normalize(value: string): string {
 /**
  * Recherche un ingrédient par son nom exact
  * ou par l'un de ses alias.
- *
- * La recherche directe dans le catalogue évite
- * de dépendre uniquement de findIngredient().
  */
 function resolveIngredient(
   value: string
@@ -144,11 +141,8 @@ function getSuggestions(
  * - point-virgule
  * - retour à la ligne
  *
- * Les doublons sont supprimés à partir de l'identité
- * canonique de l'ingrédient.
+ * Les doublons sont supprimés.
  */
-export function recognizeIngredientInputs(
-
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
@@ -157,44 +151,12 @@ export function recognizeIngredientInputs(
     .map(value => value.trim())
     .filter(Boolean)
 
-  const uniqueValues = new Map<string, string>()
-
-  for (const value of values) {
-    const normalized = normalizeIngredientName(value)
-    const ingredient = findIngredient(value)
-
-    const key = ingredient
-      ? `ingredient:${ingredient.id}`
-      : `unknown:${normalized}`
-
-    if (normalized && !uniqueValues.has(key)) {
-      uniqueValues.set(key, value)
+  const uniqueValues = new Map<
+    string,
+    {
+      value: string
+      ingredient?: Ingredient
     }
-  }
-
-  return Array.from(uniqueValues.values()).map(value => {
-    const normalized = normalizeIngredientName(value)
-    const ingredient = findIngredient(value)
-
-    if (ingredient) {
-      return {
-        input: value,
-        normalized,
-        confidence: 'confirmed',
-        ingredient,
-        suggestions: [],
-      }
-    }
-
-    return {
-      input: value,
-      normalized,
-      confidence: 'unknown',
-      suggestions: getSuggestions(value),
-    }
-  })
-}
-
   >()
 
   for (const value of values) {
@@ -204,12 +166,12 @@ export function recognizeIngredientInputs(
 
     const ingredient = resolveIngredient(value)
 
-    const uniqueKey = ingredient
-      ? normalize(ingredient.name)
-      : normalized
+    const key = ingredient
+      ? `ingredient:${ingredient.id}`
+      : `unknown:${normalized}`
 
-    if (!uniqueValues.has(uniqueKey)) {
-      uniqueValues.set(uniqueKey, {
+    if (!uniqueValues.has(key)) {
+      uniqueValues.set(key, {
         value,
         ingredient,
       })
