@@ -29,16 +29,21 @@ function normalize(value: string): string {
 }
 
 /**
- * Recherche un ingrédient reconnu dans le catalogue.
+ * Produit une clé canonique pour identifier un ingrédient.
+ *
+ * Les différentes écritures d'un même ingrédient
+ * doivent partager la même clé.
  */
-function resolveIngredient(
-  value: string
-): Ingredient | undefined {
-  const normalized = normalize(value)
+function getCanonicalKey(ingredient: Ingredient): string {
+  const name = normalize(ingredient.name)
 
-  if (!normalized) return undefined
+  // Harmonisation des variantes anglaises et françaises.
+  const aliases: Record<string, string> = {
+    lime: 'citron vert',
+    'green lemon': 'citron vert',
+  }
 
-  return findIngredient(value)
+  return aliases[name] ?? name
 }
 
 /**
@@ -58,9 +63,11 @@ function getSuggestions(
   for (const ingredient of results) {
     if (!ingredient?.id) continue
 
-    if (!unique.has(ingredient.id)) {
-      unique.set(ingredient.id, ingredient)
-    }
+    const key = getCanonicalKey(ingredient)
+
+    if (!key || unique.has(key)) continue
+
+    unique.set(key, ingredient)
   }
 
   return Array.from(unique.values()).slice(0, limit)
@@ -74,30 +81,34 @@ function getSuggestions(
  * - point-virgule
  * - retour à la ligne
  *
- * Les doublons sont supprimés par identifiant
- * lorsqu'un ingrédient est reconnu.
+ * Les doublons reconnus sont fusionnés
+ * à partir de leur nom canonique.
  */
-
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
+  if (!input.trim()) return []
+
   const values = input
     .split(/[,;\n]+/)
     .map(value => value.trim())
     .filter(Boolean)
 
-  const uniqueResults = new Map<string, IngredientRecognition>()
+  const uniqueResults = new Map<
+    string,
+    IngredientRecognition
+  >()
 
   for (const value of values) {
-    const normalized = normalizeIngredientName(value)
+    const normalized = normalize(value)
 
     if (!normalized) continue
 
     const ingredient = findIngredient(value)
 
     if (ingredient) {
-      // Utilise le nom canonique pour fusionner les alias.
-      const key = `ingredient:${normalizeIngredientName(ingredient.name)}`
+      const canonicalKey = getCanonicalKey(ingredient)
+      const key = `ingredient:${canonicalKey}`
 
       if (!uniqueResults.has(key)) {
         uniqueResults.set(key, {
@@ -108,38 +119,21 @@ export function recognizeIngredientInputs(
           suggestions: [],
         })
       }
-    } else {
-      // Conserve les ingrédients inconnus sans doublons.
-      const key = `unknown:${normalized}`
 
-      if (!uniqueResults.has(key)) {
-        uniqueResults.set(key, {
-          input: value,
-          normalized,
-          confidence: 'unknown',
-          suggestions: getSuggestions(value),
-        })
-      }
+      continue
+    }
+
+    const key = `unknown:${normalized}`
+
+    if (!uniqueResults.has(key)) {
+      uniqueResults.set(key, {
+        input: value,
+        normalized,
+        confidence: 'unknown',
+        suggestions: getSuggestions(value),
+      })
     }
   }
 
   return Array.from(uniqueResults.values())
-}
-
-
-    if (seenUnknownNames.has(normalized)) {
-      continue
-    }
-
-    seenUnknownNames.add(normalized)
-
-    results.push({
-      input: value,
-      normalized,
-      confidence: 'unknown',
-      suggestions: getSuggestions(value),
-    })
-  }
-
-  return results
 }
