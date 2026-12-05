@@ -77,45 +77,55 @@ function getSuggestions(
  * Les doublons sont supprimés par identifiant
  * lorsqu'un ingrédient est reconnu.
  */
+
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
-  if (!input.trim()) return []
-
   const values = input
     .split(/[,;\n]+/)
     .map(value => value.trim())
     .filter(Boolean)
 
-  const seenIngredientIds = new Set<string>()
-  const seenUnknownNames = new Set<string>()
-
-  const results: IngredientRecognition[] = []
+  const uniqueResults = new Map<string, IngredientRecognition>()
 
   for (const value of values) {
-    const normalized = normalize(value)
+    const normalized = normalizeIngredientName(value)
 
     if (!normalized) continue
 
-    const ingredient = resolveIngredient(value)
+    const ingredient = findIngredient(value)
 
     if (ingredient) {
-      if (seenIngredientIds.has(ingredient.id)) {
-        continue
+      // Utilise le nom canonique pour fusionner les alias.
+      const key = `ingredient:${normalizeIngredientName(ingredient.name)}`
+
+      if (!uniqueResults.has(key)) {
+        uniqueResults.set(key, {
+          input: value,
+          normalized,
+          confidence: 'confirmed',
+          ingredient,
+          suggestions: [],
+        })
       }
+    } else {
+      // Conserve les ingrédients inconnus sans doublons.
+      const key = `unknown:${normalized}`
 
-      seenIngredientIds.add(ingredient.id)
-
-      results.push({
-        input: value,
-        normalized,
-        confidence: 'confirmed',
-        ingredient,
-        suggestions: [],
-      })
-
-      continue
+      if (!uniqueResults.has(key)) {
+        uniqueResults.set(key, {
+          input: value,
+          normalized,
+          confidence: 'unknown',
+          suggestions: getSuggestions(value),
+        })
+      }
     }
+  }
+
+  return Array.from(uniqueResults.values())
+}
+
 
     if (seenUnknownNames.has(normalized)) {
       continue
