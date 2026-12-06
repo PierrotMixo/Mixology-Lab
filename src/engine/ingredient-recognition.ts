@@ -106,6 +106,14 @@ export function recognizeIngredientInputs(
 
     const ingredient = findIngredient(value)
 
+console.log('[DEBUG INGREDIENT]', {
+  saisi: value,
+  normalise: normalized,
+  id: ingredient?.id,
+  nom: ingredient?.name,
+  cle: ingredient ? getCanonicalKey(ingredient) : null,
+})
+
     if (ingredient) {
       const canonicalKey = getCanonicalKey(ingredient)
       const key = `ingredient:${canonicalKey}`
