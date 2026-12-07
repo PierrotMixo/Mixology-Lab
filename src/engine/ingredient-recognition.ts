@@ -84,6 +84,7 @@ function getSuggestions(
  * Les doublons reconnus sont fusionnés
  * à partir de leur nom canonique.
  */
+
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
@@ -98,13 +99,45 @@ export function recognizeIngredientInputs(
     string,
     IngredientRecognition
   >()
-  console.log('[DEBUG INGREDIENT]', {
-  saisi: value,
-  normalise: normalized,
-  id: ingredient?.id,
-  nom: ingredient?.name,
-  cle: ingredient ? getCanonicalKey(ingredient) : null,
-})
+
+  for (const value of values) {
+    const normalized = normalizeIngredientName(value)
+
+    if (!normalized) continue
+
+    const ingredient = findIngredient(value)
+
+    if (ingredient) {
+      const key = `ingredient:${ingredient.id}`
+
+      if (!uniqueResults.has(key)) {
+        uniqueResults.set(key, {
+          input: value,
+          normalized,
+          confidence: 'confirmed',
+          ingredient,
+          suggestions: [],
+        })
+      }
+
+      continue
+    }
+
+    const key = `unknown:${normalized}`
+
+    if (!uniqueResults.has(key)) {
+      uniqueResults.set(key, {
+        input: value,
+        normalized,
+        confidence: 'unknown',
+        suggestions: getSuggestions(value),
+      })
+    }
+  }
+
+  return Array.from(uniqueResults.values())
+}
+
 
   for (const value of values) {
     const normalized = normalize(value)
