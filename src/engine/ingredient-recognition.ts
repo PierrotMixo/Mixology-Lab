@@ -86,6 +86,9 @@ function getSuggestions(
  */
 
 
+
+
+
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
@@ -97,20 +100,21 @@ export function recognizeIngredientInputs(
   const uniqueResults = new Map<string, IngredientRecognition>()
 
   for (const value of values) {
-    const normalized = normalizeIngredientName(value)
+    const normalized = normalize(value)
 
     if (!normalized) continue
 
     const ingredient = findIngredient(value)
+
     console.log('[DEBUG LIME]', {
-  saisi: value,
-  normalise: normalized,
-  id: ingredient?.id,
-  nom: ingredient?.name,
-})
+      saisi: value,
+      normalise: normalized,
+      id: ingredient?.id,
+      nom: ingredient?.name,
+    })
 
     if (ingredient) {
-      const key = `ingredient:${ingredient.id}`
+      const key = `ingredient:${ingredient.id.toLowerCase()}`
 
       if (!uniqueResults.has(key)) {
         uniqueResults.set(key, {
@@ -121,17 +125,19 @@ export function recognizeIngredientInputs(
           suggestions: [],
         })
       }
-    } else {
-      const key = `unknown:${normalized}`
 
-      if (!uniqueResults.has(key)) {
-        uniqueResults.set(key, {
-          input: value,
-          normalized,
-          confidence: 'unknown',
-          suggestions: getSuggestions(value),
-        })
-      }
+      continue
+    }
+
+    const key = `unknown:${normalized}`
+
+    if (!uniqueResults.has(key)) {
+      uniqueResults.set(key, {
+        input: value,
+        normalized,
+        confidence: 'unknown',
+        suggestions: getSuggestions(value),
+      })
     }
   }
 
