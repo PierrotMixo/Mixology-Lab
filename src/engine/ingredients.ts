@@ -1217,7 +1217,14 @@ export function normalizeIngredientName(value: string): string {
     .trim()
     .toLocaleLowerCase('fr')
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .replace(/[\u0300-\u036f]/g, '')
+
+  const aliases: Record<string, string> = {
+    lime: 'citron vert',
+  }
+
+  return aliases[normalized] ?? normalized
+}
 
   const aliases: Record<string, string> = {
     lime: 'citron vert',
