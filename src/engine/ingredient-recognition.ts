@@ -98,6 +98,13 @@ export function recognizeIngredientInputs(
     string,
     IngredientRecognition
   >()
+  console.log('[DEBUG INGREDIENT]', {
+  saisi: value,
+  normalise: normalized,
+  id: ingredient?.id,
+  nom: ingredient?.name,
+  cle: ingredient ? getCanonicalKey(ingredient) : null,
+})
 
   for (const value of values) {
     const normalized = normalize(value)
