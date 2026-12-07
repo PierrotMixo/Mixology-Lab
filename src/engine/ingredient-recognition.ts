@@ -89,6 +89,7 @@ function getSuggestions(
 
 
 
+
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
@@ -100,21 +101,15 @@ export function recognizeIngredientInputs(
   const uniqueResults = new Map<string, IngredientRecognition>()
 
   for (const value of values) {
-    const normalized = normalize(value)
+    const normalized = normalizeIngredientName(value)
 
     if (!normalized) continue
 
     const ingredient = findIngredient(value)
 
-    console.log('[DEBUG LIME]', {
-      saisi: value,
-      normalise: normalized,
-      id: ingredient?.id,
-      nom: ingredient?.name,
-    })
-
     if (ingredient) {
-      const key = `ingredient:${ingredient.id.toLowerCase()}`
+      // Un ingrédient reconnu est identifié par son ID catalogue.
+      const key = `ingredient:${ingredient.id}`
 
       if (!uniqueResults.has(key)) {
         uniqueResults.set(key, {
@@ -129,6 +124,7 @@ export function recognizeIngredientInputs(
       continue
     }
 
+    // Les ingrédients inconnus sont dédoublonnés par leur nom normalisé.
     const key = `unknown:${normalized}`
 
     if (!uniqueResults.has(key)) {
