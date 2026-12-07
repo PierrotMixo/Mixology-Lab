@@ -102,6 +102,12 @@ export function recognizeIngredientInputs(
     if (!normalized) continue
 
     const ingredient = findIngredient(value)
+    console.log('[DEBUG LIME]', {
+  saisi: value,
+  normalise: normalized,
+  id: ingredient?.id,
+  nom: ingredient?.name,
+})
 
     if (ingredient) {
       const key = `ingredient:${ingredient.id}`
