@@ -85,20 +85,16 @@ function getSuggestions(
  * à partir de leur nom canonique.
  */
 
+
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
-  if (!input.trim()) return []
-
   const values = input
     .split(/[,;\n]+/)
     .map(value => value.trim())
     .filter(Boolean)
 
-  const uniqueResults = new Map<
-    string,
-    IngredientRecognition
-  >()
+  const uniqueResults = new Map<string, IngredientRecognition>()
 
   for (const value of values) {
     const normalized = normalizeIngredientName(value)
@@ -119,24 +115,23 @@ export function recognizeIngredientInputs(
           suggestions: [],
         })
       }
+    } else {
+      const key = `unknown:${normalized}`
 
-      continue
-    }
-
-    const key = `unknown:${normalized}`
-
-    if (!uniqueResults.has(key)) {
-      uniqueResults.set(key, {
-        input: value,
-        normalized,
-        confidence: 'unknown',
-        suggestions: getSuggestions(value),
-      })
+      if (!uniqueResults.has(key)) {
+        uniqueResults.set(key, {
+          input: value,
+          normalized,
+          confidence: 'unknown',
+          suggestions: getSuggestions(value),
+        })
+      }
     }
   }
 
   return Array.from(uniqueResults.values())
 }
+
 
 
   for (const value of values) {
