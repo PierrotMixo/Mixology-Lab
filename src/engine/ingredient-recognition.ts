@@ -66,6 +66,7 @@ function getSuggestions(
  * Les ingrédients reconnus sont dédoublonnés
  * grâce à leur identifiant dans le catalogue.
  */
+
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
@@ -77,19 +78,13 @@ export function recognizeIngredientInputs(
   const uniqueResults = new Map<string, IngredientRecognition>()
 
   for (const value of values) {
-    const normalized = normalize(value)
-
+    const normalized = normalizeIngredientName(value)
     if (!normalized) continue
 
     const ingredient = findIngredient(value)
-    console.log('[DIAGNOSTIC]', {
-    saisi: value,
-    normalise: normalized,
-    id: ingredient?.id,
-    nom: ingredient?.name,
-  })
+
     if (ingredient) {
-      const key = `ingredient:${ingredient.id.toLowerCase()}`
+      const key = `ingredient:${ingredient.id}`
 
       if (!uniqueResults.has(key)) {
         uniqueResults.set(key, {
