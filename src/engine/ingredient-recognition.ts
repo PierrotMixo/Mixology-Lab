@@ -29,24 +29,6 @@ function normalize(value: string): string {
 }
 
 /**
- * Produit une clé canonique pour identifier un ingrédient.
- *
- * Les différentes écritures d'un même ingrédient
- * doivent partager la même clé.
- */
-function getCanonicalKey(ingredient: Ingredient): string {
-  const name = normalize(ingredient.name)
-
-  // Harmonisation des variantes anglaises et françaises.
-  const aliases: Record<string, string> = {
-    lime: 'citron vert',
-    'green lemon': 'citron vert',
-  }
-
-  return aliases[name] ?? name
-}
-
-/**
  * Génère des suggestions sans doublons.
  */
 function getSuggestions(
@@ -63,9 +45,9 @@ function getSuggestions(
   for (const ingredient of results) {
     if (!ingredient?.id) continue
 
-    const key = getCanonicalKey(ingredient)
+    const key = ingredient.id.toLowerCase()
 
-    if (!key || unique.has(key)) continue
+    if (unique.has(key)) continue
 
     unique.set(key, ingredient)
   }
@@ -81,15 +63,9 @@ function getSuggestions(
  * - point-virgule
  * - retour à la ligne
  *
- * Les doublons reconnus sont fusionnés
- * à partir de leur nom canonique.
+ * Les ingrédients reconnus sont dédoublonnés
+ * grâce à leur identifiant dans le catalogue.
  */
-
-
-
-
-
-
 export function recognizeIngredientInputs(
   input: string
 ): IngredientRecognition[] {
@@ -101,15 +77,14 @@ export function recognizeIngredientInputs(
   const uniqueResults = new Map<string, IngredientRecognition>()
 
   for (const value of values) {
-    const normalized = normalizeIngredientName(value)
+    const normalized = normalize(value)
 
     if (!normalized) continue
 
     const ingredient = findIngredient(value)
 
     if (ingredient) {
-      // Un ingrédient reconnu est identifié par son ID catalogue.
-      const key = `ingredient:${ingredient.id}`
+      const key = `ingredient:${ingredient.id.toLowerCase()}`
 
       if (!uniqueResults.has(key)) {
         uniqueResults.set(key, {
@@ -124,7 +99,6 @@ export function recognizeIngredientInputs(
       continue
     }
 
-    // Les ingrédients inconnus sont dédoublonnés par leur nom normalisé.
     const key = `unknown:${normalized}`
 
     if (!uniqueResults.has(key)) {
