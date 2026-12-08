@@ -1,24 +1,13 @@
 
-/**
- * Gestion des éléments descriptifs des recettes.
- *
- * Ces éléments ne sont pas des ingrédients du catalogue :
- * ils décrivent la présentation, la décoration ou la préparation.
- */
+import type {
+  RecipeDescription,
+  RecipeDescriptionType,
+} from '../types'
 
-export type RecipeDescriptionType =
-  | 'garnish'
-  | 'decoration'
-  | 'preparation'
-  | 'note'
-
-export type RecipeDescription = {
-  id: string
-  label: string
-  type: RecipeDescriptionType
-  quantity?: string
-  optional?: boolean
-}
+export type {
+  RecipeDescription,
+  RecipeDescriptionType,
+} from '../types'
 
 export function createRecipeDescription(
   id: string,
@@ -48,5 +37,6 @@ export function normalizeDescription(value: string): string {
 export function isValidDescription(
   description: RecipeDescription
 ): boolean {
-  return description.label.trim().length > 0
+  return description.id.trim().length > 0 &&
+    description.label.trim().length > 0
 }
