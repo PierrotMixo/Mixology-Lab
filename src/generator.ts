@@ -475,6 +475,8 @@ function buildRecipe(
     `Les dosages sont des propositions de départ à valider par dégustation.`
 
   return {
+  
+  return {
     id: `lab-${seed}-${index}`,
     name: names[(seed + index) % names.length],
     type,
@@ -486,15 +488,15 @@ function buildRecipe(
     ],
     strength: actualStrength,
     ingredients: recipeIngredients,
+    descriptions: [],
     method: getMethod(finalIngredients),
     glass: getGlass(finalIngredients),
-    garnish: finalIngredients.find(item =>
-      item.roles.includes('garniture')
-    )?.name ?? 'Garniture à définir selon la dégustation',
+    garnish: 'À définir selon la présentation souhaitée',
     notes,
     original: true,
   }
-    }
+}
+
 
 export function generateRecipes(
   type: DrinkType | 'surprise',
