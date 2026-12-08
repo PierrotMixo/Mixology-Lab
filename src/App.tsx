@@ -222,6 +222,121 @@ function RecipeCard({recipe,saved,onOpen,onSave}:{recipe:Recipe;saved:boolean;on
   return <article className="recipe-card"><div className="card-top"><span className="tag">{recipe.category}</span><button className="icon-btn" onClick={onSave} aria-label="Ajouter aux favoris">{saved?<BookmarkCheck size={18}/>:<Bookmark size={18}/>}</button></div><h3>{recipe.name}</h3><p className="recipe-profile">{recipe.profile.join(' · ')}</p><div className="card-bottom"><span>{recipe.strength}</span><button className="details-btn" onClick={onOpen}>Fiche technique <ChevronRight size={15}/></button></div></article>
 }
 
-function RecipeModal({recipe,isSaved,onClose,onSave}:{recipe:Recipe;isSaved:boolean;onClose:()=>void;onSave:()=>void}) {
-  return <div className="modal-backdrop" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">TECHNICAL RECIPE SHEET</div><h2>{recipe.name}</h2></div><button className="icon-btn" onClick={onClose}><X size={20}/></button></div><p className="recipe-profile">{recipe.category} · {recipe.strength}</p><div className="modal-section"><h4>INGRÉDIENTS</h4>{recipe.ingredients.map((i,index)=><div className="ingredient-row" key={index}><span>{i.name}</span><strong>{i.amount}</strong></div>)}</div><div className="modal-section"><h4>MÉTHODE</h4><ol>{recipe.method.map((m,i)=><li key={i}>{m}</li>)}</ol></div><div className="spec-grid"><div><span>VERRERIE</span><strong>{recipe.glass}</strong></div><div><span>GARNITURE</span><strong>{recipe.garnish}</strong></div></div><div className="notes">{recipe.notes}</div><button className="primary-btn" onClick={onSave}>{isSaved?<BookmarkCheck size={17}/>:<Bookmark size={17}/>} {isSaved?'Retirer des favoris':'Enregistrer la recette'}</button><button className="text-btn" onClick={()=>navigator.clipboard?.writeText(`${recipe.name}\n${recipe.ingredients.map(i=>`${i.amount} ${i.name}`).join('\n')}\n${recipe.method.join('\n')}`)}><Copy size={15}/> Copier la fiche</button></div></div>
+
+function RecipeModal({
+  recipe,
+  isSaved,
+  onClose,
+  onSave,
+}: {
+  recipe: Recipe
+  isSaved: boolean
+  onClose: () => void
+  onSave: () => void
+}) {
+  const descriptions = recipe.descriptions ?? []
+
+  const descriptionTypes = [
+    { type: 'garnish', label: 'GARNITURE' },
+    { type: 'decoration', label: 'DÉCORATION' },
+    { type: 'preparation', label: 'PRÉPARATION' },
+    { type: 'note', label: 'NOTES COMPLÉMENTAIRES' },
+  ] as const
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-head">
+          <div>
+            <div className="eyebrow">TECHNICAL RECIPE SHEET</div>
+            <h2>{recipe.name}</h2>
+          </div>
+          <button className="icon-btn" onClick={onClose}>
+            <X size={20} />
+          </button>
+        </div>
+
+        <p className="recipe-profile">
+          {recipe.category} · {recipe.strength}
+        </p>
+
+        <div className="modal-section">
+          <h4>INGRÉDIENTS</h4>
+          {recipe.ingredients.map((ingredient, index) => (
+            <div className="ingredient-row" key={index}>
+              <span>{ingredient.name}</span>
+              <strong>{ingredient.amount}</strong>
+            </div>
+          ))}
+        </div>
+
+        <div className="modal-section">
+          <h4>MÉTHODE</h4>
+          <ol>
+            {recipe.method.map((step, index) => (
+              <li key={index}>{step}</li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="spec-grid">
+          <div>
+            <span>VERRERIE</span>
+            <strong>{recipe.glass}</strong>
+          </div>
+          <div>
+            <span>GARNITURE</span>
+            <strong>
+              {descriptions.some(item => item.type === 'garnish')
+                ? descriptions
+                    .filter(item => item.type === 'garnish')
+                    .map(item => item.label)
+                    .join(', ')
+                : recipe.garnish || 'Non définie'}
+            </strong>
+          </div>
+        </div>
+
+        {descriptionTypes
+          .filter(group =>
+            group.type !== 'garnish' &&
+            descriptions.some(item => item.type === group.type)
+          )
+          .map(group => (
+            <div className="modal-section" key={group.type}>
+              <h4>{group.label}</h4>
+              {descriptions
+                .filter(item => item.type === group.type)
+                .map(item => (
+                  <div className="ingredient-row" key={item.id}>
+                    <span>{item.label}</span>
+                    {item.quantity && <strong>{item.quantity}</strong>}
+                  </div>
+                ))}
+            </div>
+          ))}
+
+        <div className="notes">{recipe.notes}</div>
+
+        <button className="primary-btn" onClick={onSave}>
+          {isSaved ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
+          {isSaved ? 'Retirer des favoris' : 'Enregistrer la recette'}
+        </button>
+
+        <button
+          className="text-btn"
+          onClick={() =>
+            navigator.clipboard?.writeText(
+              `${recipe.name}\n${recipe.ingredients
+                .map(item => `${item.amount} ${item.name}`)
+                .join('\n')}\n${recipe.method.join('\n')}`
+            )
+          }
+        >
+          <Copy size={15} /> Copier la fiche
+        </button>
+      </div>
+    </div>
+  )
 }
+  
