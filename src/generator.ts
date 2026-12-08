@@ -9,9 +9,6 @@ import {
 } from './engine/ingredients'
 
 import { compareIngredients } from './engine/pairing'
-import {
-  recognizeIngredientInputs,
-} from './engine/ingredient-recognition'
 
 import {
   compareAromaProfiles,
@@ -474,8 +471,6 @@ function buildRecipe(
     `Repères ingrédients : ${ingredientNotes.join(' ')} ` +
     `Les dosages sont des propositions de départ à valider par dégustation.`
 
-  return {
-  
   return {
     id: `lab-${seed}-${index}`,
     name: names[(seed + index) % names.length],
