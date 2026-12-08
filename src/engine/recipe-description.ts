@@ -21,6 +21,7 @@ export type RecipeDescription = {
 }
 
 export function createRecipeDescription(
+  id: string,
   label: string,
   type: RecipeDescriptionType,
   options: {
@@ -29,7 +30,7 @@ export function createRecipeDescription(
   } = {}
 ): RecipeDescription {
   return {
-    id: `description-${crypto.randomUUID()}`,
+    id,
     label: label.trim(),
     type,
     ...options,
