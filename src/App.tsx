@@ -66,9 +66,51 @@ const make = () => {
     const mixers=barItems.filter(x=>['Jus et purées','Softs','Sirops','Autres'].includes(x.category))
     if (!barItems.length) { setNotice('Ajoute d’abord quelques produits dans Mon Bar'); window.setTimeout(()=>setNotice(''),2200); return }
     const bases=spirits.length?spirits:barItems.slice(0,3)
-    const recipes=bases.slice(0,5).map((base,i)=>{ const mod=modifiers[i%Math.max(1,modifiers.length)]; const mix=mixers[i%Math.max(1,mixers.length)]; const ingredients=[{name:base.name+(base.brand?' · '+base.brand:'') ,amount:'50 ml'},...(mod?[{name:mod.name+(mod.brand?' · '+mod.brand:''),amount:'15 ml'}]:[]),...(mix?[{name:mix.name+(mix.brand?' · '+mix.brand:''),amount:'20 ml'}]:[])]; return {id:`stock-${base.id}-${i}`,name:`${base.brand||base.name} · création ${i+1}`,type:'cocktail' as const,category:'Création à partir de Mon Bar',profile:['Inventaire personnel'],strength:'À équilibrer',ingredients,method:['Préparer les ingrédients selon leurs caractéristiques.','Assembler au shaker ou au verre à mélange selon le profil recherché.','Goûter, ajuster l’équilibre et la dilution avant service.'],glass:'À définir selon la recette',garnish:'À définir selon les ingrédients',notes:'Piste de création basée sur les produits enregistrés. Cette proposition est une base de travail, pas une recette validée. Vérifier les dosages, l’équilibre et la sécurité avant service.',original:true} satisfies Recipe })
-        setStockRecipes(recipes); setTab('bar')
-  }
+    
+const recipes = bases.slice(0, 5).map((base, i) => {
+  const mod = modifiers[i % Math.max(1, modifiers.length)]
+  const mix = mixers[i % Math.max(1, mixers.length)]
+
+  const ingredients = [
+    {
+      name: base.name + (base.brand ? ' · ' + base.brand : ''),
+      amount: '50 ml',
+    },
+    ...(mod
+      ? [{
+          name: mod.name + (mod.brand ? ' · ' + mod.brand : ''),
+          amount: '15 ml',
+        }]
+      : []),
+    ...(mix
+      ? [{
+          name: mix.name + (mix.brand ? ' · ' + mix.brand : ''),
+          amount: '20 ml',
+        }]
+      : []),
+  ]
+
+  return {
+    id: `stock-${base.id}-${i}`,
+    name: `${base.brand || base.name} · création ${i + 1}`,
+    type: 'cocktail' as const,
+    category: 'Création à partir de Mon Bar',
+    profile: ['Inventaire personnel'],
+    strength: 'À équilibrer',
+    ingredients,
+    descriptions: [],
+    method: [
+      'Préparer les ingrédients selon leurs caractéristiques.',
+      'Assembler au shaker ou au verre à mélange selon le profil recherché.',
+      'Goûter, ajuster l’équilibre et la dilution avant service.',
+    ],
+    glass: 'À définir selon la recette',
+    garnish: 'À définir selon la présentation souhaitée',
+    notes: 'Piste de création basée sur les produits enregistrés. Cette proposition est une base de travail, pas une recette validée. Vérifier les dosages, l’équilibre et la sécurité avant service.',
+    original: true,
+  } satisfies Recipe
+})
+
   const nav = [
     {id:'create' as Tab,label:'Créer',icon:Sparkles},
     {id:'bar' as Tab,label:'Mon Bar',icon:Wine},
