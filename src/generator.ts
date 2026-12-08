@@ -202,6 +202,7 @@ function amountFor(
   return '10 ml'
 }
 
+
 function getMethod(items: Ingredient[]): string[] {
   const hasHerbs = items.some(item =>
     item.family === 'herbes_et_épices'
@@ -220,7 +221,7 @@ function getMethod(items: Ingredient[]): string[] {
       'Verser les ingrédients dans un verre à mélange.',
       'Ajouter de la glace et remuer pendant 20 à 25 secondes.',
       'Filtrer dans une verrerie préalablement rafraîchie.',
-      'Finaliser avec la garniture.',
+      'Servir immédiatement.',
     ]
   }
 
@@ -245,12 +246,11 @@ function getMethod(items: Ingredient[]): string[] {
     )
   }
 
-  method.push(
-    'Finaliser avec la garniture et servir immédiatement.'
-  )
+  method.push('Servir immédiatement.')
 
   return method
 }
+
 
 function getGlass(items: Ingredient[]): string {
   if (items.some(item =>
