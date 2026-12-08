@@ -189,7 +189,6 @@ export const ingredients: Ingredient[] = [
     taste: { acidity: 1, sweetness: 1, bitterness: 2, body: 4, intensity: 5 },
     pairingTags: ['orange', 'chocolat noir', 'piment', 'cacao', 'épices'],
     notes: 'Mezcal vieilli au moins un an en contenant de bois, associant notes d’agave, fumée éventuelle et bois.'
-  },    notes: 'Mezcal vieilli au moins un an en contenant de bois, associant notes d’agave, fumée éventuelle et bois.'
   },
   {
     id: 'bacanora',
@@ -1226,12 +1225,6 @@ export function normalizeIngredientName(value: string): string {
   return aliases[normalized] ?? normalized
 }
 
-  const aliases: Record<string, string> = {
-    lime: 'citron vert',
-  };
-
-  return aliases[normalized] ?? normalized;
-}
 export function findIngredient(query: string): Ingredient | undefined {
   const normalized = normalizeIngredientName(query)
 
