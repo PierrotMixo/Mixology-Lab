@@ -920,7 +920,7 @@ export const ingredients: Ingredient[] = [
     family: 'fruits',
     subfamily: 'Petits fruits rouges',
     forms: ['fresh', 'juice', 'puree'],
-    recipeForm: 'puree'
+    recipeForm: 'puree',
     roles: ['aromatique', 'sucrant'],
     aromas: ['fraise', 'floral', 'fruit rouge'],
     taste: { acidity: 2, sweetness: 4, bitterness: 0, body: 2, intensity: 3 },
