@@ -175,29 +175,135 @@ function choose(
   return topCandidates[0].item
 }
 
+
 function amountFor(
   item: Ingredient,
   role: RecipeRole,
   strength: string
 ): string {
+  const form = item.recipeForm
+
+  // 1. Bases alcoolisées
   if (role === 'base') {
-    if (strength === 'strong') return '60 ml'
+    if (item.id === 'navy-strength-gin') {
+      if (strength === 'strong') return '45 ml'
+      if (strength === 'light') return '35 ml'
+      return '40 ml'
+    }
+
+    if (strength === 'strong') return '55 ml'
     if (strength === 'light') return '40 ml'
-    return '50 ml'
+    return '45 ml'
   }
 
-  if (role === 'acid') return '20 ml'
-  if (role === 'sweet') return '7,5 ml'
+  // 2. Bitters concentrés
+  if (['angostura', 'orange-bitters'].includes(item.id)) {
+    return item.id === 'angostura' ? '2 traits' : '2 traits'
+  }
 
+  // 3. Herbes fraîches
   if (
     item.family === 'herbes_et_épices' &&
     item.subfamily.toLowerCase().includes('herbe')
   ) {
-    return '4 feuilles'
+    if (['rosemary', 'thyme'].includes(item.id)) {
+      return '1 branche'
+    }
+
+    return '6 feuilles'
   }
 
-  return '10 ml'
+  // 4. Épices et racines
+  if (item.id === 'cinnamon') return '1 pincée'
+  if (item.id === 'ginger') return '5 g'
+
+  // 5. Jus : dosage adapté à chaque ingrédient
+  if (form === 'juice') {
+    const juiceAmounts: Record<string, string> = {
+      lime: '20 ml',
+      lemon: '25 ml',
+      orange: '40 ml',
+      grapefruit: '35 ml',
+      yuzu: '12,5 ml',
+      apple: '50 ml',
+      pineapple: '40 ml',
+      'passion-fruit': '25 ml',
+      raspberry: '25 ml',
+    }
+
+    if (juiceAmounts[item.id]) {
+      return juiceAmounts[item.id]
+    }
+
+    if (role === 'acid') return '20 ml'
+    if (role === 'sweet') return '15 ml'
+
+    return '40 ml'
+  }
+
+  // 6. Purées de fruits
+  if (form === 'puree') {
+    const pureeAmounts: Record<string, string> = {
+      pear: '25 ml',
+      raspberry: '20 ml',
+      pineapple: '30 ml',
+      'passion-fruit': '20 ml',
+      strawberry: '25 ml',
+    }
+
+    return pureeAmounts[item.id] ?? '25 ml'
+  }
+
+  // 7. Sirops
+  if (form === 'syrup') {
+    if (item.taste.sweetness >= 4) return '10 ml'
+    return '15 ml'
+  }
+
+  // 8. Boissons gazeuses et allonges
+  if (
+    item.roles.includes('allonge') ||
+    form === 'carbonated'
+  ) {
+    if (item.id === 'ginger-beer') return '80 ml'
+    return '100 ml'
+  }
+
+  // 9. Liqueurs
+  if (item.family === 'liqueurs') {
+    if (item.taste.sweetness >= 5) return '10 ml'
+    if (item.taste.intensity >= 5) return '10 ml'
+    return '15 ml'
+  }
+
+  // 10. Apéritifs et vermouths
+  if (item.family === 'vins_et_apéritifs') {
+    if (item.id === 'aperol') return '20 ml'
+    if (item.subfamily.toLowerCase().includes('vermouth')) {
+      return '25 ml'
+    }
+
+    return '20 ml'
+  }
+
+  // 11. Bitters non concentrés, comme le Campari
+  if (item.family === 'bitters') return '20 ml'
+
+  // 12. Sucres et préparations
+  if (item.family === 'sucres_et_sirops') {
+    return item.taste.sweetness >= 4 ? '10 ml' : '15 ml'
+  }
+
+  // 13. Produits laitiers
+  if (item.family === 'produits_laitiers') return '25 ml'
+
+  // 14. Dosage de secours selon le rôle
+  if (role === 'acid') return '20 ml'
+  if (role === 'sweet') return '10 ml'
+
+  return '15 ml'
 }
+
 
 
 function getMethod(items: Ingredient[]): string[] {
