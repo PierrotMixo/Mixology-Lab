@@ -44,6 +44,7 @@ export type Ingredient = {
   family: IngredientFamily
   subfamily: string
   forms?: IngredientForm[]
+  recipeForm?: IngredientForm
   roles: IngredientRole[]
   aromas: string[]
   taste: {
