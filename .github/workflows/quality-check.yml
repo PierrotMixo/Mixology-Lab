@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - ia-hybrid
+      - main
   pull_request:
     branches:
       - main
