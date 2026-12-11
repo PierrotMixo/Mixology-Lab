@@ -1,40 +1,265 @@
+
 import type { Recipe, DrinkType } from './types'
 
-const pick = <T,>(items: T[], index: number) => items[index % items.length]
+type ProfileSpec = {
+  spirits: string[]
+  accents: string[]
+  acids: string[]
+  sweeteners: string[]
+  mockBases: string[]
+  mockAccents: string[]
+  mockSweeteners: string[]
+  garnish: string[]
+  glass: string[]
+  notes: string
+}
 
-export function generateRecipes(type: DrinkType | 'surprise', profile: string, strength: string, seed = Date.now()): Recipe[] {
-  const cocktailBases = [
-    { spirit:'Gin', amount:'55 ml', accent:'Basilic frais', accentAmount:'5 feuilles', acid:'Jus de citron vert', acidAmount:'20 ml', sweet:'Sirop simple', sweetAmount:'7,5 ml', glass:'Nick & Nora', garnish:'Zeste de citron vert et basilic', method:['Claquer le basilic entre les mains puis le déposer dans le shaker.','Ajouter les liquides et de la glace.', 'Shaker vivement puis double filtrer dans une verrerie froide.'] },
-    { spirit:'Rhum blanc', amount:'60 ml', accent:'Liqueur d’orange', accentAmount:'10 ml', acid:'Jus de citron vert', acidAmount:'22,5 ml', sweet:'Sirop de gingembre', sweetAmount:'7,5 ml', glass:'Coupe', garnish:'Zeste de citron vert', method:['Verser tous les ingrédients au shaker.', 'Shaker avec glace puis double filtrer dans une coupe froide.'] },
-    { spirit:'Tequila blanco', amount:'55 ml', accent:'Liqueur de pamplemousse', accentAmount:'15 ml', acid:'Jus de citron vert', acidAmount:'20 ml', sweet:'Sirop d’agave', sweetAmount:'5 ml', glass:'Old Fashioned', garnish:'Pamplemousse exprimé et pincée de sel', method:['Shaker tous les ingrédients avec glace.', 'Filtrer sur un gros glaçon dans un verre rafraîchi.'] },
-    { spirit:'Vodka', amount:'55 ml', accent:'Liqueur de sureau', accentAmount:'10 ml', acid:'Jus de citron jaune', acidAmount:'20 ml', sweet:'Sirop simple', sweetAmount:'5 ml', glass:'Coupe', garnish:'Fine lamelle de concombre', method:['Shaker tous les ingrédients avec glace.', 'Double filtrer dans une coupe froide.'] },
-    { spirit:'Gin', amount:'60 ml', accent:'Vermouth dry', accentAmount:'15 ml', acid:'Cordial de citron', acidAmount:'10 ml', sweet:'Solution saline 10 %', sweetAmount:'2 gouttes', glass:'Nick & Nora', garnish:'Twist de citron', method:['Verser les ingrédients dans un verre à mélange avec glace.', 'Remuer 20 à 25 secondes.', 'Filtrer dans une coupe glacée.'] }
-  ]
-  const mockBases = [
-    { spirit:'Thé vert infusé à froid', amount:'70 ml', accent:'Cordial de yuzu', accentAmount:'15 ml', acid:'Jus de citron vert', acidAmount:'10 ml', sweet:'Sirop de basilic', sweetAmount:'10 ml', glass:'Highball', garnish:'Basilic et zeste de citron', method:['Verser les ingrédients dans un shaker avec glace.', 'Shaker brièvement et filtrer sur glace fraîche.', 'Compléter avec 40 ml d’eau pétillante.'] },
-    { spirit:'Verjus', amount:'45 ml', accent:'Shrub de pomme', accentAmount:'20 ml', acid:'Jus de citron jaune', acidAmount:'5 ml', sweet:'Sirop de romarin', sweetAmount:'10 ml', glass:'Coupe', garnish:'Brin de romarin', method:['Shaker les ingrédients avec glace.', 'Double filtrer dans une coupe froide.'] },
-    { spirit:'Infusion froide d’hibiscus', amount:'70 ml', accent:'Jus de cranberry', accentAmount:'25 ml', acid:'Jus de citron vert', acidAmount:'15 ml', sweet:'Sirop simple', sweetAmount:'7,5 ml', glass:'Highball', garnish:'Zeste d’orange', method:['Shaker les ingrédients sauf 40 ml d’eau gazeuse.', 'Filtrer sur glace puis compléter avec l’eau gazeuse.'] }
-  ]
-  const source = type === 'mocktail' ? mockBases : cocktailBases
+const profileSpecs: Record<string, ProfileSpec> = {
+  agrume: {
+    spirits: ['Gin', 'Tequila blanco', 'Vodka', 'Rhum blanc', 'Pisco'],
+    accents: ['Liqueur de pamplemousse', 'Triple sec', 'Cordial de yuzu', 'Liqueur de bergamote', 'Liqueur d’orange'],
+    acids: ['Jus de citron vert', 'Jus de citron jaune', 'Jus de pamplemousse rose'],
+    sweeteners: ['Sirop d’agave', 'Cordial d’agrumes', 'Sirop simple'],
+    mockBases: ['Thé blanc infusé à froid', 'Eau de coco', 'Verjus désalcoolisé', 'Infusion de citronnelle', 'Jus de raisin blanc'],
+    mockAccents: ['Cordial de yuzu', 'Shrub de pamplemousse', 'Jus de mandarine', 'Cordial de bergamote', 'Zeste d’orange infusé'],
+    mockSweeteners: ['Sirop d’agave', 'Sirop de citronnelle', 'Cordial d’agrumes'],
+    garnish: ['Twist de citron jaune', 'Zeste de pamplemousse', 'Quartier de mandarine'],
+    glass: ['Coupe', 'Highball', 'Nick & Nora'],
+    notes: 'Agrumes nets, huiles essentielles, acidité vive et finale fraîche.'
+  },
+  fruite: {
+    spirits: ['Vodka', 'Gin', 'Rhum blanc', 'Pisco', 'Tequila blanco'],
+    accents: ['Purée de framboise', 'Liqueur de mûre', 'Purée de pêche', 'Cordial de fraise', 'Liqueur de cassis'],
+    acids: ['Jus de citron jaune', 'Jus de citron vert', 'Verjus'],
+    sweeteners: ['Sirop de framboise', 'Sirop de pêche', 'Sirop simple'],
+    mockBases: ['Thé noir léger', 'Jus de pomme trouble', 'Infusion d’hibiscus', 'Jus de raisin rouge', 'Eau de fraise'],
+    mockAccents: ['Purée de framboise', 'Purée de pêche', 'Coulis de fraise', 'Shrub de mûre', 'Jus de cassis'],
+    mockSweeteners: ['Sirop de fruits rouges', 'Sirop de pêche', 'Sirop simple'],
+    garnish: ['Framboise fraîche', 'Fine tranche de pêche', 'Fraise et feuille de menthe'],
+    glass: ['Coupe', 'Highball', 'Tumbler'],
+    notes: 'Fruit identifiable, fraîcheur préservée et sucre maîtrisé.'
+  },
+  floral: {
+    spirits: ['Gin', 'Vodka', 'Pisco', 'Rhum blanc', 'Eau-de-vie de poire'],
+    accents: ['Liqueur de fleur de sureau', 'Liqueur de violette', 'Eau de rose alimentaire', 'Liqueur de litchi', 'Cordial de fleur d’oranger'],
+    acids: ['Jus de citron jaune', 'Verjus', 'Jus de citron vert'],
+    sweeteners: ['Sirop de rose', 'Sirop de miel léger', 'Sirop de litchi'],
+    mockBases: ['Thé blanc', 'Infusion de camomille', 'Eau de concombre', 'Jus de poire', 'Infusion de jasmin'],
+    mockAccents: ['Cordial de fleur de sureau sans alcool', 'Eau de rose alimentaire', 'Cordial de fleur d’oranger', 'Litchi', 'Infusion de violette'],
+    mockSweeteners: ['Sirop de miel léger', 'Sirop de rose', 'Sirop de litchi'],
+    garnish: ['Pétale comestible', 'Litchi frais', 'Ruban de concombre'],
+    glass: ['Coupe', 'Nick & Nora', 'Flûte'],
+    notes: 'Notes florales délicates, dosage prudent et acidité équilibrée.'
+  },
+  amer: {
+    spirits: ['Gin', 'Bourbon', 'Rye whiskey', 'Tequila reposado', 'Rhum ambré'],
+    accents: ['Bitter rouge', 'Amaro', 'Gentiane', 'Vermouth rouge', 'Bitter orange'],
+    acids: ['Cordial d’orange peu sucré', 'Jus de pamplemousse', 'Verjus'],
+    sweeteners: ['Sirop léger', 'Sirop de sucre brun', 'Miel léger'],
+    mockBases: ['Thé noir corsé', 'Cold brew décaféiné', 'Infusion de gentiane sans alcool', 'Thé fumé léger', 'Verjus'],
+    mockAccents: ['Bitter sans alcool', 'Tonic bitter', 'Cordial d’orange amère', 'Shrub de pamplemousse', 'Infusion d’écorces'],
+    mockSweeteners: ['Sirop léger', 'Sirop de sucre brun', 'Miel léger'],
+    garnish: ['Zeste d’orange exprimé', 'Pamplemousse séché', 'Olive verte'],
+    glass: ['Old Fashioned', 'Nick & Nora', 'Highball'],
+    notes: 'Amertume structurée, douceur courte et finale longue.'
+  },
+  epice: {
+    spirits: ['Rhum ambré', 'Bourbon', 'Tequila reposado', 'Gin', 'Vodka'],
+    accents: ['Liqueur de gingembre', 'Gingembre frais', 'Falernum', 'Piment doux infusé', 'Liqueur de cannelle'],
+    acids: ['Jus de citron vert', 'Jus de citron jaune', 'Jus d’ananas acidulé'],
+    sweeteners: ['Sirop de cannelle', 'Sirop de miel', 'Sirop de gingembre'],
+    mockBases: ['Infusion de rooibos', 'Jus de pomme', 'Thé noir', 'Infusion de gingembre', 'Jus d’ananas'],
+    mockAccents: ['Gingembre frais', 'Cordial épicé', 'Falernum sans alcool', 'Piment doux infusé', 'Infusion de cannelle'],
+    mockSweeteners: ['Sirop de miel', 'Sirop de gingembre', 'Sirop de cannelle'],
+    garnish: ['Gingembre frais', 'Fine lamelle de piment doux', 'Zeste de citron vert'],
+    glass: ['Tumbler', 'Highball', 'Coupe'],
+    notes: 'Chaleur progressive, épices lisibles et équilibre entre piquant, acidité et sucre.'
+  },
+  boise: {
+    spirits: ['Bourbon', 'Rye whiskey', 'Cognac', 'Rhum vieux', 'Calvados'],
+    accents: ['Amaro boisé', 'Liqueur de noix', 'Liqueur de café', 'Vermouth rouge', 'Liqueur de cacao'],
+    acids: ['Cordial d’orange', 'Verjus', 'Quelques gouttes de citron jaune'],
+    sweeteners: ['Sirop d’érable', 'Sirop de miel', 'Demerara'],
+    mockBases: ['Cold brew décaféiné', 'Thé noir fumé', 'Infusion de rooibos', 'Jus de pomme réduit', 'Thé hojicha'],
+    mockAccents: ['Noix torréfiée en infusion', 'Café décaféiné', 'Cacao', 'Shrub de pomme', 'Amertume sans alcool'],
+    mockSweeteners: ['Sirop d’érable', 'Demerara', 'Sirop de miel'],
+    garnish: ['Zeste d’orange', 'Noix torréfiée', 'Pomme séchée'],
+    glass: ['Old Fashioned', 'Nick & Nora', 'Tumbler'],
+    notes: 'Bois, torréfaction et épices douces. Texture ronde et sucre discret.'
+  },
+  herbace: {
+    spirits: ['Gin', 'Tequila blanco', 'Rhum blanc', 'Vodka', 'Pisco'],
+    accents: ['Chartreuse verte', 'Basilic frais', 'Menthe fraîche', 'Liqueur de génépi', 'Cordial de romarin'],
+    acids: ['Jus de citron vert', 'Jus de citron jaune', 'Verjus'],
+    sweeteners: ['Sirop de basilic', 'Sirop de romarin', 'Sirop simple'],
+    mockBases: ['Thé vert', 'Eau de concombre', 'Infusion de verveine', 'Thé matcha léger', 'Verjus'],
+    mockAccents: ['Basilic frais', 'Menthe fraîche', 'Cordial de romarin', 'Verveine', 'Concombre'],
+    mockSweeteners: ['Sirop de basilic', 'Sirop de verveine', 'Sirop léger'],
+    garnish: ['Sommité de basilic', 'Brin de romarin', 'Feuille de menthe'],
+    glass: ['Highball', 'Coupe', 'Nick & Nora'],
+    notes: 'Végétal frais, herbes identifiables et extraction douce.'
+  },
+  gourmand: {
+    spirits: ['Bourbon', 'Rhum ambré', 'Cognac', 'Vodka', 'Rhum vieux'],
+    accents: ['Liqueur de cacao', 'Liqueur de café', 'Liqueur de noisette', 'Liqueur de vanille', 'Amaretto'],
+    acids: ['Cordial d’orange', 'Verjus', 'Jus de citron jaune'],
+    sweeteners: ['Sirop de vanille', 'Sirop de fève tonka', 'Demerara'],
+    mockBases: ['Cold brew décaféiné', 'Lait d’avoine', 'Thé rooibos', 'Jus de poire', 'Lait de noisette'],
+    mockAccents: ['Cacao', 'Café décaféiné', 'Purée de noisette', 'Vanille', 'Caramel sans alcool'],
+    mockSweeteners: ['Sirop de vanille', 'Sirop de caramel', 'Demerara'],
+    garnish: ['Cacao râpé', 'Noisette torréfiée', 'Zeste d’orange'],
+    glass: ['Old Fashioned', 'Coupe', 'Tumbler'],
+    notes: 'Rondeur, notes pâtissières et texture. La douceur doit rester équilibrée.'
+  },
+  sec: {
+    spirits: ['Gin', 'Vodka', 'Rye whiskey', 'Tequila blanco', 'Cognac'],
+    accents: ['Vermouth dry', 'Fino sherry', 'Manzanilla', 'Bitter sec', 'Cordial de citron peu sucré'],
+    acids: ['Verjus', 'Cordial de citron peu sucré', 'Jus de citron jaune'],
+    sweeteners: ['Solution saline 10 %', 'Vermouth dry', 'Sirop très léger'],
+    mockBases: ['Thé blanc', 'Verjus', 'Eau de concombre', 'Thé vert', 'Infusion de romarin'],
+    mockAccents: ['Verjus', 'Cordial de citron sec', 'Tonic sec', 'Infusion de gentiane', 'Shrub peu sucré'],
+    mockSweeteners: ['Solution saline 10 %', 'Cordial sec', 'Sirop très léger'],
+    garnish: ['Twist de citron', 'Olive verte', 'Zeste de pamplemousse'],
+    glass: ['Nick & Nora', 'Coupe', 'Highball'],
+    notes: 'Profil tendu et peu sucré, salinité mesurée et finale nette.'
+  },
+  frais: {
+    spirits: ['Gin', 'Vodka', 'Rhum blanc', 'Tequila blanco', 'Pisco'],
+    accents: ['Concombre frais', 'Menthe fraîche', 'Liqueur de sureau', 'Cordial de concombre', 'Aloe vera alimentaire'],
+    acids: ['Jus de citron vert', 'Jus de citron jaune', 'Verjus'],
+    sweeteners: ['Sirop léger de menthe', 'Sirop de concombre', 'Sirop simple'],
+    mockBases: ['Eau de concombre', 'Thé vert froid', 'Eau de coco', 'Infusion de menthe', 'Verjus allongé'],
+    mockAccents: ['Concombre frais', 'Menthe fraîche', 'Aloe vera alimentaire', 'Cordial de concombre', 'Basilic frais'],
+    mockSweeteners: ['Sirop léger de menthe', 'Sirop de concombre', 'Sirop simple'],
+    garnish: ['Concombre et menthe', 'Feuille de menthe', 'Zeste de citron vert'],
+    glass: ['Highball', 'Tumbler', 'Coupe'],
+    notes: 'Fraîcheur immédiate, dilution maîtrisée et aromatique légère.'
+  }
+}
+
+const normalize = (value: string) =>
+  value.toLocaleLowerCase('fr').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').trim()
+
+const cocktailMethods = [
+  ['Verser les ingrédients liquides dans un shaker rempli de glace.', 'Shaker vivement 10 à 12 secondes.', 'Double filtrer dans une verrerie refroidie.'],
+  ['Verser les ingrédients dans un verre à mélange rempli de glace.', 'Remuer 20 à 25 secondes pour refroidir et diluer.', 'Filtrer sur un gros glaçon dans le verre rafraîchi.'],
+  ['Déposer les éléments frais dans le shaker et les presser délicatement si nécessaire.', 'Ajouter les liquides et la glace, puis shaker brièvement.', 'Double filtrer sur glace fraîche.'],
+  ['Verser les ingrédients dans un shaker avec de la glace.', 'Shaker puis filtrer dans un verre rempli de glace.', 'Compléter avec 60 à 80 ml d’eau pétillante et mélanger délicatement.'],
+  ['Verser les ingrédients dans un shaker avec de la glace.', 'Shaker énergiquement pour obtenir une texture bien froide.', 'Double filtrer dans une coupe froide.']
+]
+
+const mocktailMethods = [
+  ['Assembler les ingrédients dans un shaker rempli de glace.', 'Shaker brièvement puis filtrer sur glace fraîche.'],
+  ['Verser les ingrédients dans un verre à mélange avec de la glace.', 'Remuer doucement pour homogénéiser et refroidir.', 'Servir sur un gros glaçon.'],
+  ['Déposer les éléments frais dans le verre et les presser délicatement.', 'Ajouter les liquides et la glace, puis mélanger doucement.'],
+  ['Verser les ingrédients dans un highball rempli de glace.', 'Compléter avec 80 à 100 ml d’eau pétillante.', 'Mélanger une seule fois à la cuillère.'],
+  ['Shaker les ingrédients avec de la glace.', 'Double filtrer dans une coupe froide.']
+]
+
+const names = [
+  'Éclat', 'Contrepoint', 'Lisière', 'Équinoxe', 'Traverse',
+  'Sillage', 'Accord', 'Canopée', 'Velours', 'Perspective',
+  'Vertige', 'Clair-obscur', 'Rivage', 'Herbier', 'Empreinte'
+]
+
+function pick<T>(items: T[], index: number): T {
+  return items[index % items.length]
+}
+
+function amountFor(index: number, strength: string, type: DrinkType) {
+  if (type === 'mocktail') return ['70 ml', '60 ml', '75 ml', '65 ml', '80 ml'][index]
+  if (strength === 'strong') return ['60 ml', '65 ml', '55 ml', '60 ml', '65 ml'][index]
+  if (strength === 'light') return ['40 ml', '45 ml', '40 ml', '45 ml', '40 ml'][index]
+  return ['50 ml', '55 ml', '50 ml', '55 ml', '50 ml'][index]
+}
+
+export function generateRecipes(
+  type: DrinkType | 'surprise',
+  profile: string,
+  strength: string,
+  seed = Date.now(),
+  ingredientText = ''
+): Recipe[] {
   const actualType: DrinkType = type === 'mocktail' ? 'mocktail' : 'cocktail'
-  const profiles = [profile, 'équilibré', 'sec', 'aromatique', 'signature']
+  const key = normalize(profile)
+  const spec = profileSpecs[key] ?? profileSpecs.agrume
+  const requested = ingredientText.split(/[,;\n]+/).map(v => v.trim()).filter(Boolean)
+  const safeSeed = Math.abs(Math.floor(seed))
+
   return Array.from({ length: 5 }, (_, i) => {
-    const b = pick(source, (seed + i * 7) % source.length)
-    const id = `lab-${seed}-${i}`
-    const profileName = profiles[i % profiles.length]
-    const high = strength === 'strong' && actualType === 'cocktail'
-    const baseAmount = high ? (b.amount.includes('55') ? '65 ml' : '70 ml') : b.amount
+    const variant = (safeSeed + i) % 5
+    const spirit = actualType === 'cocktail'
+      ? pick(spec.spirits, variant)
+      : pick(spec.mockBases, variant)
+    const accent = actualType === 'cocktail'
+      ? pick(spec.accents, variant)
+      : pick(spec.mockAccents, variant)
+    const acid = pick(spec.acids, (variant + 1) % spec.acids.length)
+    const sweet = actualType === 'cocktail'
+      ? pick(spec.sweeteners, (variant + 2) % spec.sweeteners.length)
+      : pick(spec.mockSweeteners, variant)
+
+    const sparkling = variant === 3
+    const stirred = variant === 1 || (key === 'sec' && variant === 0)
+    const amount = amountFor(i, strength, actualType)
+    const accentAmount = actualType === 'mocktail'
+      ? (variant === 2 ? '25 ml' : '20 ml')
+      : (variant === 1 ? '20 ml' : variant === 3 ? '15 ml' : '12,5 ml')
+    const acidAmount = variant === 1 ? '15 ml' : variant === 3 ? '15 ml' : '20 ml'
+    const sweetAmount = normalize(sweet).includes('solution saline')
+      ? '2 gouttes'
+      : variant === 1 ? '5 ml' : variant === 3 ? '7,5 ml' : '10 ml'
+
+    const ingredients = [
+      { name: spirit, amount },
+      { name: accent, amount: accentAmount },
+      { name: acid, amount: acidAmount },
+      { name: sweet, amount: sweetAmount },
+      ...requested.filter(name =>
+        ![spirit, accent, acid, sweet].some(item => normalize(item) === normalize(name))
+      ).map(name => ({ name, amount: 'À doser après essai' }))
+    ]
+
+    if (sparkling) {
+      ingredients.push({
+        name: 'Eau pétillante',
+        amount: actualType === 'mocktail' ? '100 ml' : '60 ml'
+      })
+    }
+
+    if (actualType === 'mocktail' && (key === 'gourmand' || key === 'boise')) {
+      ingredients.push({ name: 'Lait végétal ou mousse légère', amount: '30 ml (optionnel)' })
+    }
+
+    const method = actualType === 'mocktail'
+      ? mocktailMethods[variant]
+      : cocktailMethods[variant]
+    const glass = pick(spec.glass, variant)
+    const garnish = pick(spec.garnish, (variant + 1) % spec.garnish.length)
+    const recipeName = names[(safeSeed + i * 3) % names.length]
+
     return {
-      id, name: pick(['Verdant Signal','Citrus Theory','Botanical No. 5','Bright Matter','Afterglow'], (seed + i) % 5),
-      type: actualType, category:'Création générée · à tester', profile:[profileName, profile],
-      strength: actualType === 'mocktail' ? 'Sans alcool' : high ? 'Puissant' : strength === 'light' ? 'Léger' : 'Équilibré',
-      ingredients:[
-        {name:b.spirit,amount:baseAmount},{name:b.accent,amount:b.accentAmount},
-        {name:b.acid,amount:b.acidAmount},{name:b.sweet,amount:b.sweetAmount}
-      ],
-      method:b.method, glass:b.glass, garnish:b.garnish,
-      notes:`Prototype de recette générée par combinaison de structures. Profil visé : ${profileName}. Goûter, ajuster acidité/sucre/dilution et valider avant service. Les créations générées ne sont pas des recettes historiquement documentées.`,
-      original:true
+      id: `lab-${safeSeed}-${i}-${key}-${actualType}`,
+      name: recipeName,
+      type: actualType,
+      category: actualType === 'mocktail'
+        ? 'Création sans alcool · à tester'
+        : 'Création générée · à tester',
+      profile: [profile || 'agrume'],
+      strength: actualType === 'mocktail'
+        ? 'Sans alcool'
+        : strength === 'strong'
+          ? 'Puissant'
+          : strength === 'light'
+            ? 'Léger'
+            : 'Équilibré',
+      ingredients,
+      method: [...method],
+      glass,
+      garnish,
+      notes: `Profil ${profile || 'agrume'} : ${spec.notes} Structure ${stirred ? 'remuée' : sparkling ? 'allongée' : 'shakée'} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai. Prototype de création, à valider avant service.`,
+      original: true
     } satisfies Recipe
   })
 }
