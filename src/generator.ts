@@ -263,3 +263,120 @@ export function generateRecipes(
     } satisfies Recipe
   })
 }
+
+export type InventoryProduct = {
+  name: string
+  brand?: string
+  category?: string
+}
+
+function findInventoryProduct(
+  candidates: string[],
+  preferredIndex: number,
+  inventory: InventoryProduct[]
+): InventoryProduct | undefined {
+  const ordered = candidates.map(
+    (_, index) => candidates[(preferredIndex + index) % candidates.length]
+  )
+
+  for (const candidate of ordered) {
+    const target = normalize(candidate)
+
+    const match = inventory.find(product => {
+      const searchable = normalize(
+        `${product.name} ${product.brand ?? ''} ${product.category ?? ''}`
+      )
+
+      return searchable.includes(target) ||
+        target.includes(normalize(product.name))
+    })
+
+    if (match) return match
+  }
+
+  return undefined
+}
+
+export function generateRecipesFromInventory(
+  type: DrinkType | 'surprise',
+  profile: string,
+  strength: string,
+  seed: number,
+  inventory: InventoryProduct[]
+): Recipe[] {
+  const actualType: DrinkType =
+    type === 'mocktail' ? 'mocktail' : 'cocktail'
+
+  const key = normalize(profile)
+  const spec = profileSpecs[key] ?? profileSpecs.agrume
+  const safeSeed = Math.abs(Math.floor(seed))
+
+  const recipes = generateRecipes(
+    actualType,
+    profile,
+    strength,
+    seed
+  )
+
+  const candidates = actualType === 'cocktail'
+    ? [
+        spec.spirits,
+        spec.accents,
+        spec.acids,
+        spec.sweeteners
+      ]
+    : [
+        spec.mockBases,
+        spec.mockAccents,
+        spec.acids,
+        spec.mockSweeteners
+      ]
+
+  return recipes.map((recipe, recipeIndex) => {
+    const variant = (safeSeed + recipeIndex) % 5
+
+    const ingredients = recipe.ingredients.map((ingredient, index) => {
+      if (index >= 4) {
+        const extra = findInventoryProduct(
+          [ingredient.name],
+          0,
+          inventory
+        )
+
+        return {
+          ...ingredient,
+          name: extra
+            ? `${extra.name}${extra.brand ? ` · ${extra.brand}` : ''}`
+            : ingredient.name,
+          amount: extra
+            ? ingredient.amount
+            : `À prévoir · ${ingredient.amount}`
+        }
+      }
+
+      const product = findInventoryProduct(
+        candidates[index],
+        variant,
+        inventory
+      )
+
+      if (product) {
+        return {
+          ...ingredient,
+          name: `${product.name}${product.brand ? ` · ${product.brand}` : ''}`
+        }
+      }
+
+      return {
+        ...ingredient,
+        amount: `À prévoir · ${ingredient.amount}`
+      }
+    })
+
+    return {
+      ...recipe,
+      ingredients,
+      notes: `${recipe.notes} Les produits présents dans Mon Bar sont identifiés par leur nom réel. Les ingrédients absents sont signalés « À prévoir ». Vérifier les correspondances et les dosages avant service.`
+    }
+  })
+}
