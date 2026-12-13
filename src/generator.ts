@@ -265,31 +265,82 @@ export function generateRecipes(
 }
 
 
-function findInventoryProduct(
-  candidates: string[],
-  preferredIndex: number,
-  inventory: InventoryProduct[]
-): InventoryProduct | undefined {
-  const ordered = candidates.map(
-    (_, index) => candidates[(preferredIndex + index) % candidates.length]
-  )
+const profileAromas: Record<string, string[]> = {
+  agrume: ['citrus', 'fresh'],
+  fruite: ['fruity', 'citrus'],
+  floral: ['floral', 'fruity'],
+  amer: ['bitter', 'citrus', 'woody'],
+  epice: ['spicy', 'woody'],
+  boise: ['woody', 'gourmand', 'spicy'],
+  herbace: ['herbal', 'fresh'],
+  gourmand: ['gourmand', 'woody'],
+  sec: ['bitter', 'saline', 'herbal'],
+  frais: ['fresh', 'citrus', 'herbal']
+}
 
-  for (const candidate of ordered) {
-    const target = normalize(candidate)
+function selectAromaticProduct(
+  classified: ReturnType<typeof classifyInventory>,
+  role: 'base' | 'modifier' | 'acid' | 'sweet',
+  profile: string,
+  offset: number,
+  type: DrinkType,
+  used: Set<string>
+) {
+  const targets = profileAromas[profile] ?? profileAromas.agrume
 
-    const match = inventory.find(product => {
-      const searchable = normalize(
-        `${product.name} ${product.brand ?? ''} ${product.category ?? ''}`
+  const eligible = classified.filter(item => {
+    const productKey = `${item.product.name}|${item.product.brand ?? ''}`
+
+    if (used.has(productKey) || item.confidence === 'low') return false
+
+    if (role === 'base' && type === 'cocktail') {
+      return item.family === 'spirit' &&
+        item.alcohol !== 'non-alcoholic'
+    }
+
+    if (role === 'base' && type === 'mocktail') {
+      return item.alcohol === 'non-alcoholic' ||
+        (item.alcohol === 'unknown' &&
+          ['juice', 'puree', 'soft', 'non-alcoholic-base'].includes(item.family))
+    }
+
+    if (role === 'acid') {
+      const text = normalize(
+        `${item.product.name} ${item.product.reference ?? ''}`
       )
+      return item.roles.includes('acid') ||
+        ['citron', 'lime', 'yuzu', 'verjus', 'pamplemousse']
+          .some(term => text.includes(term))
+    }
 
-      return searchable.includes(target) ||
-        target.includes(normalize(product.name))
-    })
+    if (role === 'modifier' && type === 'mocktail') {
+      return item.roles.includes('modifier') ||
+        item.roles.includes('flavor') ||
+        item.roles.includes('mixer')
+    }
 
-    if (match) return match
-  }
+    return item.roles.includes(role)
+  })
 
-  return undefined
+  if (!eligible.length) return undefined
+
+  const ranked = eligible
+    .map(item => ({
+      item,
+      score: item.aromas.reduce(
+        (score, aroma) => score + (targets.includes(aroma) ? 2 : 0),
+        0
+      )
+    }))
+    .sort((a, b) => b.score - a.score)
+
+  const bestScore = ranked[0].score
+  const bestMatches = ranked.filter(item => item.score === bestScore)
+  const selected = bestMatches[offset % bestMatches.length].item
+
+  used.add(`${selected.product.name}|${selected.product.brand ?? ''}`)
+
+  return selected
 }
 
 export function generateRecipesFromInventory(
@@ -303,8 +354,8 @@ export function generateRecipesFromInventory(
     type === 'mocktail' ? 'mocktail' : 'cocktail'
 
   const key = normalize(profile)
-  const spec = profileSpecs[key] ?? profileSpecs.agrume
   const safeSeed = Math.abs(Math.floor(seed))
+  const classified = classifyInventory(inventory)
 
   const recipes = generateRecipes(
     actualType,
@@ -313,65 +364,50 @@ export function generateRecipesFromInventory(
     seed
   )
 
-  const candidates = actualType === 'cocktail'
-    ? [
-        spec.spirits,
-        spec.accents,
-        spec.acids,
-        spec.sweeteners
-      ]
-    : [
-        spec.mockBases,
-        spec.mockAccents,
-        spec.acids,
-        spec.mockSweeteners
-      ]
+  const roles = ['base', 'modifier', 'acid', 'sweet'] as const
 
   return recipes.map((recipe, recipeIndex) => {
+    const used = new Set<string>()
     const variant = (safeSeed + recipeIndex) % 5
 
     const ingredients = recipe.ingredients.map((ingredient, index) => {
-      if (index >= 4) {
-        const extra = findInventoryProduct(
-          [ingredient.name],
-          0,
-          inventory
-        )
-
+      if (index >= roles.length) {
         return {
           ...ingredient,
-          name: extra
-            ? `${extra.name}${extra.brand ? ` · ${extra.brand}` : ''}`
-            : ingredient.name,
-          amount: extra
-            ? ingredient.amount
-            : `À prévoir · ${ingredient.amount}`
+          amount: `À prévoir · ${ingredient.amount}`
         }
       }
 
-      const product = findInventoryProduct(
-        candidates[index],
-        variant,
-        inventory
+      const selected = selectAromaticProduct(
+        classified,
+        roles[index],
+        key,
+        variant + recipeIndex,
+        actualType,
+        used
       )
 
-      if (product) {
+      if (!selected) {
         return {
           ...ingredient,
-          name: `${product.name}${product.brand ? ` · ${product.brand}` : ''}`
+          amount: `À prévoir · ${ingredient.amount}`
         }
       }
 
       return {
         ...ingredient,
-        amount: `À prévoir · ${ingredient.amount}`
+        name: `${selected.product.name}${selected.product.brand ? ` · ${selected.product.brand}` : ''}`
       }
     })
 
     return {
       ...recipe,
+      id: `stock-${safeSeed}-${recipeIndex}-${actualType}`,
+      category: actualType === 'mocktail'
+        ? 'Création sans alcool · inventaire'
+        : 'Création avec inventaire',
       ingredients,
-      notes: `${recipe.notes} Les produits présents dans Mon Bar sont identifiés par leur nom réel. Les ingrédients absents sont signalés « À prévoir ». Vérifier les correspondances et les dosages avant service.`
+      notes: `${recipe.notes} Sélection des produits selon leur rôle et leur compatibilité aromatique avec le profil ${profile}. Les ingrédients absents sont signalés « À prévoir ». Les dosages et équilibres restent à valider avant service.`
     }
   })
 }
