@@ -1,4 +1,3 @@
-
 import { normalizeIngredientName } from './ingredients'
 
 export type AromaFamilyId =
@@ -35,6 +34,13 @@ export type AromaMatch = {
   confidence: number
 }
 
+export type AromaComparison = {
+  shared: string[]
+  uniqueToA: string[]
+  uniqueToB: string[]
+  similarity: number
+}
+
 export const aromaFamilies: AromaFamilyDefinition[] = [
   {
     id: 'agrumes',
@@ -48,8 +54,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'bergamote', name: 'Bergamote', synonyms: ['zeste bergamote'], intensity: 4, tags: ['floral', 'zeste', 'amer'] },
       { id: 'yuzu', name: 'Yuzu', synonyms: ['jus de yuzu'], intensity: 5, tags: ['acidule', 'floral', 'frais'] },
       { id: 'mandarine', name: 'Mandarine', synonyms: ['clémentine'], intensity: 3, tags: ['doux', 'fruit', 'zeste'] },
-      { id: 'combava', name: 'Combava', synonyms: ['kaffir lime', 'feuille de combava'], intensity: 5, tags: ['vert', 'intense', 'zeste'] }
-    ]
+      { id: 'combava', name: 'Combava', synonyms: ['kaffir lime', 'feuille de combava'], intensity: 5, tags: ['vert', 'intense', 'zeste'] },
+    ],
   },
   {
     id: 'fruits',
@@ -65,8 +71,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'mangue', name: 'Mangue', synonyms: ['mangue mûre'], intensity: 4, tags: ['exotique', 'tropical', 'sucre'] },
       { id: 'passion', name: 'Fruit de la passion', synonyms: ['maracuja', 'passion fruit'], intensity: 5, tags: ['exotique', 'acidule', 'intense'] },
       { id: 'peche', name: 'Pêche', synonyms: ['pêche blanche', 'nectarine'], intensity: 3, tags: ['doux', 'floral', 'fruit'] },
-      { id: 'cassis', name: 'Cassis', synonyms: ['baie de cassis'], intensity: 4, tags: ['noir', 'acidule', 'intense'] }
-    ]
+      { id: 'cassis', name: 'Cassis', synonyms: ['baie de cassis'], intensity: 4, tags: ['noir', 'acidule', 'intense'] },
+    ],
   },
   {
     id: 'floraux',
@@ -79,8 +85,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'violette', name: 'Violette', synonyms: ['bonbon violette'], intensity: 4, tags: ['floral', 'poudre', 'sucre'] },
       { id: 'lavande', name: 'Lavande', synonyms: ['fleur de lavande'], intensity: 5, tags: ['floral', 'herbace', 'sec'] },
       { id: 'fleur-oranger', name: "Fleur d'oranger", synonyms: ['néroli'], intensity: 4, tags: ['floral', 'agrumes', 'delicat'] },
-      { id: 'hibiscus', name: 'Hibiscus', synonyms: ['bissap'], intensity: 4, tags: ['floral', 'acidule', 'fruit'] }
-    ]
+      { id: 'hibiscus', name: 'Hibiscus', synonyms: ['bissap'], intensity: 4, tags: ['floral', 'acidule', 'fruit'] },
+    ],
   },
   {
     id: 'vegetaux',
@@ -93,8 +99,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'thym', name: 'Thym', synonyms: ['thym frais'], intensity: 4, tags: ['sec', 'herbace', 'medicinal'] },
       { id: 'concombre', name: 'Concombre', synonyms: ['concombre frais'], intensity: 3, tags: ['frais', 'vert', 'aqueux'] },
       { id: 'the-vert', name: 'Thé vert', synonyms: ['matcha', 'sencha'], intensity: 4, tags: ['vegetal', 'amer', 'sec'] },
-      { id: 'the-noir', name: 'Thé noir', synonyms: ['assam', 'darjeeling'], intensity: 4, tags: ['vegetal', 'tannique', 'boise'] }
-    ]
+      { id: 'the-noir', name: 'Thé noir', synonyms: ['assam', 'darjeeling'], intensity: 4, tags: ['vegetal', 'tannique', 'boise'] },
+    ],
   },
   {
     id: 'epices',
@@ -108,10 +114,10 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'piment', name: 'Piment', synonyms: ['chili', 'piment rouge'], intensity: 5, tags: ['piquant', 'chaud', 'intense'] },
       { id: 'muscade', name: 'Muscade', synonyms: ['noix de muscade'], intensity: 4, tags: ['chaud', 'boise', 'epice'] },
       { id: 'clou-girofle', name: 'Clou de girofle', synonyms: ['girofle'], intensity: 5, tags: ['chaud', 'medicinal', 'boise'] },
-      { id: 'anis', name: 'Anis', synonyms: ['anis vert'], intensity: 4, tags: ['anise', 'frais', 'reglisse'] }
-    ]
+      { id: 'anis', name: 'Anis', synonyms: ['anis vert'], intensity: 4, tags: ['anise', 'frais', 'reglisse'] },
+    ],
   },
-  {
+    {
     id: 'boises',
     name: 'Boisés et résineux',
     description: 'Notes de bois, résine, sous-bois, fumée et vieillissement.',
@@ -124,8 +130,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'fumee', name: 'Fumée', synonyms: ['fumé', 'tourbé'], intensity: 5, tags: ['fume', 'boise', 'intense'] },
       { id: 'tabac', name: 'Tabac', synonyms: ['feuille de tabac'], intensity: 4, tags: ['sec', 'boise', 'cuir'] },
       { id: 'cuir', name: 'Cuir', synonyms: ['notes animales'], intensity: 4, tags: ['animal', 'boise', 'sec'] },
-      { id: 'sous-bois', name: 'Sous-bois', synonyms: ['terre humide', 'humus'], intensity: 3, tags: ['terreux', 'humide', 'boise'] }
-    ]
+      { id: 'sous-bois', name: 'Sous-bois', synonyms: ['terre humide', 'humus'], intensity: 3, tags: ['terreux', 'humide', 'boise'] },
+    ],
   },
   {
     id: 'torrefies',
@@ -139,8 +145,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'amande-grillee', name: 'Amande grillée', synonyms: ['amande torréfiée'], intensity: 3, tags: ['grille', 'sec', 'gourmand'] },
       { id: 'caramelise', name: 'Caramélisé', synonyms: ['caramel brun', 'sucre brûlé'], intensity: 4, tags: ['grille', 'sucre', 'amer'] },
       { id: 'pain-grille', name: 'Pain grillé', synonyms: ['toast', 'croûte de pain'], intensity: 3, tags: ['grille', 'cereale', 'sec'] },
-      { id: 'malt', name: 'Malt', synonyms: ['orge maltée'], intensity: 3, tags: ['cereale', 'grille', 'doux'] }
-    ]
+      { id: 'malt', name: 'Malt', synonyms: ['orge maltée'], intensity: 3, tags: ['cereale', 'grille', 'doux'] },
+    ],
   },
   {
     id: 'gourmands',
@@ -155,8 +161,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'coco', name: 'Noix de coco', synonyms: ['lait de coco', 'coco fraîche'], intensity: 4, tags: ['exotique', 'cremeux', 'doux'] },
       { id: 'biscuit', name: 'Biscuit', synonyms: ['sablé', 'biscuit beurré'], intensity: 3, tags: ['patisserie', 'beurre', 'cereale'] },
       { id: 'creme', name: 'Crème', synonyms: ['crème fraîche', 'crème lactée'], intensity: 3, tags: ['lacte', 'cremeux', 'rond'] },
-      { id: 'tonka', name: 'Fève tonka', synonyms: ['tonka'], intensity: 5, tags: ['vanille', 'epice', 'amande'] }
-    ]
+      { id: 'tonka', name: 'Fève tonka', synonyms: ['tonka'], intensity: 5, tags: ['vanille', 'epice', 'amande'] },
+    ],
   },
   {
     id: 'mineraux',
@@ -169,8 +175,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'craie', name: 'Craie', synonyms: ['crayeux'], intensity: 2, tags: ['mineral', 'sec', 'delicat'] },
       { id: 'silex', name: 'Silex', synonyms: ['pierre à fusil'], intensity: 4, tags: ['mineral', 'fumee', 'sec'] },
       { id: 'algue', name: 'Algue', synonyms: ['algue marine', 'varech'], intensity: 4, tags: ['marin', 'vegetal', 'iode'] },
-      { id: 'metal', name: 'Métallique', synonyms: ['note métallique'], intensity: 2, tags: ['mineral', 'sec', 'fer'] }
-    ]
+      { id: 'metal', name: 'Métallique', synonyms: ['note métallique'], intensity: 2, tags: ['mineral', 'sec', 'fer'] },
+    ],
   },
   {
     id: 'fermentes',
@@ -184,11 +190,40 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'levure', name: 'Levure', synonyms: ['levuré', 'notes de levure'], intensity: 3, tags: ['fermente', 'cereale', 'brioche'] },
       { id: 'brioche', name: 'Brioche', synonyms: ['pâte levée', 'pain brioché'], intensity: 3, tags: ['fermente', 'beurre', 'patisserie'] },
       { id: 'fromage-frais', name: 'Fromage frais', synonyms: ['lait caillé'], intensity: 3, tags: ['lacte', 'acidule', 'cremeux'] },
-      { id: 'cidre-fermente', name: 'Cidre fermenté', synonyms: ['pomme fermentée'], intensity: 4, tags: ['fermente', 'fruit', 'acidule'] }
-    ]
-  }
+      { id: 'cidre-fermente', name: 'Cidre fermenté', synonyms: ['pomme fermentée'], intensity: 4, tags: ['fermente', 'fruit', 'acidule'] },
+    ],
+  },
 ]
 
+const allAromaMatches: AromaMatch[] = aromaFamilies.flatMap(family =>
+  family.descriptors.map(descriptor => ({
+    family: family.id,
+    familyName: family.name,
+    descriptor,
+    confidence: 1,
+  }))
+)
+
+const aromaById = new Map(
+  allAromaMatches.map(match => [match.descriptor.id, match])
+)
+
+function normalizeAromaText(value: string): string {
+  return normalizeIngredientName(value.trim())
+}
+
+function getDescriptorTerms(descriptor: AromaDescriptor): string[] {
+  return [
+    descriptor.name,
+    ...descriptor.synonyms,
+  ].map(normalizeAromaText).filter(Boolean)
+}
+
+function getNormalizedTags(descriptor: AromaDescriptor): Set<string> {
+  return new Set(
+    descriptor.tags.map(normalizeAromaText).filter(Boolean)
+  )
+}
 function createMatch(
   family: AromaFamilyDefinition,
   descriptor: AromaDescriptor,
@@ -198,102 +233,126 @@ function createMatch(
     family: family.id,
     familyName: family.name,
     descriptor,
-    confidence,
+    confidence: Math.max(0, Math.min(1, confidence)),
   }
 }
 
-function getAllMatches(): AromaMatch[] {
-  return aromaFamilies.flatMap(family =>
-    family.descriptors.map(descriptor =>
-      createMatch(family, descriptor, 1)
-    )
-  )
-}
-
+/**
+ * Recherche une correspondance exacte dans les noms et synonymes.
+ */
 export function findAroma(query: string): AromaMatch[] {
-  const normalized = normalizeIngredientName(query)
+  const normalizedQuery = normalizeAromaText(query)
 
-  if (!normalized) return []
+  if (!normalizedQuery) return []
 
   return aromaFamilies.flatMap(family =>
     family.descriptors
-      .filter(descriptor => {
-        const terms = [
-          descriptor.name,
-          ...descriptor.synonyms,
-        ]
-
-        return terms.some(
-          term => normalizeIngredientName(term) === normalized
-        )
-      })
+      .filter(descriptor =>
+        getDescriptorTerms(descriptor).includes(normalizedQuery)
+      )
       .map(descriptor => createMatch(family, descriptor, 1))
   )
 }
 
+/**
+ * Calcule la proximité entre une recherche et un terme.
+ * Les correspondances partielles sont volontairement moins valorisées.
+ */
 function calculateSearchConfidence(
   query: string,
   terms: string[]
 ): number {
-  const normalizedQuery = normalizeIngredientName(query)
+  const normalizedQuery = normalizeAromaText(query)
 
-  const normalizedTerms = terms.map(normalizeIngredientName)
+  if (!normalizedQuery) return 0
+
+  const normalizedTerms = terms
+    .map(normalizeAromaText)
+    .filter(Boolean)
 
   if (normalizedTerms.includes(normalizedQuery)) {
     return 1
   }
 
-  if (normalizedTerms.some(term =>
-    term.includes(normalizedQuery) ||
-    normalizedQuery.includes(term)
-  )) {
-    return 0.85
+  // Évite les correspondances accidentelles sur des mots très courts.
+  if (normalizedQuery.length < 3) {
+    return 0
   }
 
-  const queryWords = normalizedQuery.split(/\s+/).filter(Boolean)
+  let bestScore = 0
 
-  if (queryWords.length === 0) return 0
+  for (const term of normalizedTerms) {
+    if (
+      term.includes(normalizedQuery) ||
+      normalizedQuery.includes(term)
+    ) {
+      bestScore = Math.max(bestScore, 0.82)
+      continue
+    }
 
-  const bestOverlap = Math.max(
-    ...normalizedTerms.map(term => {
-      const termWords = term.split(/\s+/).filter(Boolean)
+    const queryWords = normalizedQuery
+      .split(/\s+/)
+      .filter(word => word.length >= 3)
 
-      const matchingWords = queryWords.filter(word =>
-        termWords.some(termWord =>
-          termWord.includes(word) || word.includes(termWord)
-        )
+    const termWords = term
+      .split(/\s+/)
+      .filter(word => word.length >= 3)
+
+    if (queryWords.length === 0 || termWords.length === 0) {
+      continue
+    }
+
+    const matchingWords = queryWords.filter(word =>
+      termWords.some(termWord =>
+        termWord === word ||
+        termWord.startsWith(word) ||
+        word.startsWith(termWord)
       )
+    )
 
-      return matchingWords.length / queryWords.length
-    })
-  )
+    const coverage = matchingWords.length / queryWords.length
 
-  return bestOverlap >= 0.5 ? bestOverlap * 0.75 : 0
+    bestScore = Math.max(bestScore, coverage * 0.75)
+  }
+
+  return bestScore
 }
 
+/**
+ * Recherche les arômes par nom, synonyme ou tag.
+ * Une recherche vide renvoie un tableau vide.
+ */
 export function searchAromas(query: string): AromaMatch[] {
-  const normalized = normalizeIngredientName(query)
+  const normalizedQuery = normalizeAromaText(query)
 
-  if (!normalized) {
-    return getAllMatches()
-  }
+  if (!normalizedQuery) return []
 
   const results: AromaMatch[] = []
 
   for (const family of aromaFamilies) {
     for (const descriptor of family.descriptors) {
-      const terms = [
-        descriptor.name,
-        ...descriptor.synonyms,
-        ...descriptor.tags,
-      ]
+      const nameAndSynonyms = getDescriptorTerms(descriptor)
 
-      const confidence = calculateSearchConfidence(
-        normalized,
-        terms
+      const normalizedTags = descriptor.tags
+        .map(normalizeAromaText)
+        .filter(Boolean)
+
+      const nameConfidence = calculateSearchConfidence(
+        normalizedQuery,
+        nameAndSynonyms
       )
 
-      if (confidence >= 0.5) {
+      const tagConfidence = calculateSearchConfidence(
+        normalizedQuery,
+        normalizedTags
+      ) * 0.85
+
+      const confidence = Math.max(
+        nameConfidence,
+        tagConfidence
+      )
+
+      if (confidence >= 0.55) {
         results.push(
           createMatch(family, descriptor, confidence)
         )
@@ -301,111 +360,256 @@ export function searchAromas(query: string): AromaMatch[] {
     }
   }
 
-  return results.sort(
-    (a, b) => b.confidence - a.confidence
-  )
+  return results.sort((a, b) => {
+    if (b.confidence !== a.confidence) {
+      return b.confidence - a.confidence
+    }
+
+    return a.descriptor.name.localeCompare(b.descriptor.name)
+  })
 }
 
-function resolveAroma(value: string): {
+/**
+ * Retrouve un arôme connu ou conserve une clé normalisée
+ * lorsqu'aucune correspondance fiable n'existe.
+ */
+function resolveAroma(value: string): AromaMatch | null {
+  const exactMatch = findAroma(value)[0]
+
+  if (exactMatch) return exactMatch
+
+  const approximateMatch = searchAromas(value)
+    .find(match => match.confidence >= 0.85)
+
+  return approximateMatch ?? null
+}
+
+/**
+ * Calcule une proximité entre deux descripteurs.
+ *
+ * Même arôme : correspondance forte.
+ * Même famille : proximité modérée.
+ * Tags communs : proximité complémentaire.
+ */
+function calculateAromaSimilarity(
+  aromaA: AromaMatch,
+  aromaB: AromaMatch
+): number {
+  if (aromaA.descriptor.id === aromaB.descriptor.id) {
+    return 1
+  }
+
+  const tagsA = getNormalizedTags(aromaA.descriptor)
+  const tagsB = getNormalizedTags(aromaB.descriptor)
+
+  const sharedTags = [...tagsA].filter(tag => tagsB.has(tag))
+
+  const unionSize = new Set([
+    ...tagsA,
+    ...tagsB,
+  ]).size
+
+  const tagSimilarity = unionSize > 0
+    ? sharedTags.length / unionSize
+    : 0
+
+  const familyBonus = aromaA.family === aromaB.family
+    ? 0.3
+    : 0
+
+  const tagScore = tagSimilarity * 0.45
+
+  return Math.min(0.85, familyBonus + tagScore)
+}
+type ResolvedAroma = {
   key: string
   label: string
-} {
-  const match = findAroma(value)[0]
+  match: AromaMatch | null
+}
+
+function resolveComparisonItem(value: string): ResolvedAroma {
+  const match = resolveAroma(value)
 
   if (match) {
     return {
       key: match.descriptor.id,
       label: match.descriptor.name,
+      match,
     }
   }
 
   return {
-    key: normalizeIngredientName(value),
-    label: value,
+    key: normalizeAromaText(value),
+    label: value.trim(),
+    match: null,
   }
 }
 
+/**
+ * Compare deux profils aromatiques.
+ *
+ * La comparaison tient compte :
+ * - des arômes strictement identiques ;
+ * - des familles aromatiques communes ;
+ * - des tags aromatiques partagés.
+ *
+ * Le score final est exprimé en pourcentage.
+ */
 export function compareAromaProfiles(
   ingredientA: string[],
   ingredientB: string[]
-): {
-  shared: string[]
-  uniqueToA: string[]
-  uniqueToB: string[]
-  similarity: number
-} {
-  const a = ingredientA.map(resolveAroma)
-  const b = ingredientB.map(resolveAroma)
+): AromaComparison {
+  const a = ingredientA
+    .map(resolveComparisonItem)
+    .filter(item => item.key)
 
-  const keysA = new Set(a.map(item => item.key))
-  const keysB = new Set(b.map(item => item.key))
+  const b = ingredientB
+    .map(resolveComparisonItem)
+    .filter(item => item.key)
 
-  const sharedKeys = new Set(
-    [...keysA].filter(key => keysB.has(key))
+  // Évite qu'un même arôme soit compté plusieurs fois.
+  const uniqueA = Array.from(
+    new Map(a.map(item => [item.key, item])).values()
   )
 
-  const shared = [...new Set(
-    a
-      .filter(item => sharedKeys.has(item.key))
-      .map(item => item.label)
-  )]
+  const uniqueB = Array.from(
+    new Map(b.map(item => [item.key, item])).values()
+  )
 
-  const uniqueToA = [...new Set(
-    a
-      .filter(item => !keysB.has(item.key))
-      .map(item => item.label)
-  )]
+  const possiblePairs: Array<{
+    indexA: number
+    indexB: number
+    score: number
+  }> = []
 
-  const uniqueToB = [...new Set(
-    b
-      .filter(item => !keysA.has(item.key))
-      .map(item => item.label)
-  )]
+  for (let indexA = 0; indexA < uniqueA.length; indexA++) {
+    for (let indexB = 0; indexB < uniqueB.length; indexB++) {
+      const itemA = uniqueA[indexA]
+      const itemB = uniqueB[indexB]
 
-  const total = new Set([...keysA, ...keysB]).size
+      let score = 0
 
-  const similarity = total === 0
-    ? 0
-    : Math.round((sharedKeys.size / total) * 100)
+      if (itemA.key === itemB.key) {
+        score = 1
+      } else if (itemA.match && itemB.match) {
+        score = calculateAromaSimilarity(
+          itemA.match,
+          itemB.match
+        )
+      }
+
+      if (score >= 0.45) {
+        possiblePairs.push({
+          indexA,
+          indexB,
+          score,
+        })
+      }
+    }
+  }
+
+  // On privilégie les meilleures associations sans réutiliser
+  // plusieurs fois le même arôme dans une correspondance.
+  possiblePairs.sort((a, b) => b.score - a.score)
+
+  const matchedA = new Set<number>()
+  const matchedB = new Set<number>()
+
+  const shared: string[] = []
+  let totalSimilarity = 0
+
+  for (const pair of possiblePairs) {
+    if (
+      matchedA.has(pair.indexA) ||
+      matchedB.has(pair.indexB)
+    ) {
+      continue
+    }
+
+    matchedA.add(pair.indexA)
+    matchedB.add(pair.indexB)
+
+    const itemA = uniqueA[pair.indexA]
+    const itemB = uniqueB[pair.indexB]
+
+    if (itemA.key === itemB.key) {
+      shared.push(itemA.label)
+    } else {
+      shared.push(`${itemA.label} ↔ ${itemB.label}`)
+    }
+
+    totalSimilarity += pair.score
+  }
+
+  const uniqueToA = uniqueA
+    .filter((_, index) => !matchedA.has(index))
+    .map(item => item.label)
+
+  const uniqueToB = uniqueB
+    .filter((_, index) => !matchedB.has(index))
+    .map(item => item.label)
+
+  const totalItems = uniqueA.length + uniqueB.length
+
+  const denominator = totalItems - totalSimilarity
+
+  const similarity = denominator > 0
+    ? Math.round((totalSimilarity / denominator) * 100)
+    : 0
 
   return {
     shared,
     uniqueToA,
     uniqueToB,
-    similarity,
+    similarity: Math.max(0, Math.min(100, similarity)),
   }
 }
 
+/**
+ * Identifie les arômes présents dans une liste de descripteurs.
+ * Les correspondances approximatives sont volontairement
+ * filtrées pour limiter les faux positifs.
+ */
 export function identifyIngredientAromas(
   aromas: string[]
 ): AromaMatch[] {
-  const results: AromaMatch[] = []
+  const results = new Map<string, AromaMatch>()
 
   for (const aroma of aromas) {
-    const exactMatches = findAroma(aroma)
+    const normalized = normalizeAromaText(aroma)
+
+    if (!normalized) continue
+
+    const exactMatches = findAroma(normalized)
 
     if (exactMatches.length > 0) {
-      results.push(...exactMatches)
+      for (const match of exactMatches) {
+        results.set(match.descriptor.id, match)
+      }
+
       continue
     }
 
-    const approximateMatches = searchAromas(aroma)
-      .filter(match => match.confidence >= 0.75)
+    const approximateMatches = searchAromas(normalized)
+      .filter(match => match.confidence >= 0.9)
 
-    results.push(...approximateMatches)
-  }
+    for (const match of approximateMatches) {
+      const existing = results.get(match.descriptor.id)
 
-  const unique = new Map<string, AromaMatch>()
-
-  for (const match of results) {
-    const existing = unique.get(match.descriptor.id)
-
-    if (!existing || match.confidence > existing.confidence) {
-      unique.set(match.descriptor.id, match)
+      if (
+        !existing ||
+        match.confidence > existing.confidence
+      ) {
+        results.set(match.descriptor.id, match)
+      }
     }
   }
 
-  return Array.from(unique.values()).sort(
-    (a, b) => b.confidence - a.confidence
-  )
-                                                                                       }
+  return Array.from(results.values()).sort((a, b) => {
+    if (b.confidence !== a.confidence) {
+      return b.confidence - a.confidence
+    }
+
+    return a.descriptor.name.localeCompare(b.descriptor.name)
+  })
+}
