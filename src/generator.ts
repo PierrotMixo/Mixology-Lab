@@ -180,7 +180,7 @@ const cocktailMethods = [
   [
     'Verser les ingrédients dans un shaker avec de la glace.',
     'Shaker puis filtrer dans un verre rempli de glace.',
-    'Compléter avec 60 à 80 ml d’eau pétillante et mélanger délicatement.',
+    'Ajouter l’eau pétillante indiquée dans la composition et mélanger délicatement.',
   ],
   [
     'Verser les ingrédients dans un shaker avec de la glace.',
@@ -205,7 +205,7 @@ const mocktailMethods = [
   ],
   [
     'Verser les ingrédients dans un highball rempli de glace.',
-    'Compléter avec 80 à 100 ml d’eau pétillante.',
+    'Ajouter l’eau pétillante indiquée dans la composition et mélanger délicatement.',
     'Mélanger une seule fois à la cuillère.',
   ],
   [
@@ -306,9 +306,6 @@ export function generateRecipes(
 
     const sparkling = variant === 3
 
-    const stirred = variant === 1 ||
-      (key === 'sec' && variant === 0)
-
     const amount = amountFor(i, strength, actualType)
 
     const accentAmount = actualType === 'mocktail'
@@ -360,9 +357,12 @@ export function generateRecipes(
     }
 
     const method = actualType === 'mocktail'
-      ? mocktailMethods[variant]
-      : cocktailMethods[variant]
-
+  ? sparkling
+    ? mocktailMethods[3]
+    : mocktailMethods[0]
+  : sparkling
+    ? cocktailMethods[3]
+    : cocktailMethods[0]
     const glass = pick(spec.glass, variant)
 
     const garnish = pick(
@@ -391,7 +391,7 @@ export function generateRecipes(
       method: [...method],
       glass,
       garnish,
-      notes: `Profil ${profile || 'agrume'} : ${spec.notes} Structure ${stirred ? 'remuée' : sparkling ? 'allongée' : 'shakée'} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai. Prototype de création, à valider avant service.`,
+      notes: `Profil ${profile || 'agrume'} : ${spec.notes} Structure ${sparkling ? 'shakée puis allongée' : 'shakée'} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai. Prototype de création, à valider avant service.`,
       original: true,
     } satisfies Recipe
   })
