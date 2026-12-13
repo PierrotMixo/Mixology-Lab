@@ -70,10 +70,13 @@ const makeFromBar = () => {
   }
 
   const inventory = barItems.map(item => ({
-    name: item.name,
-    brand: item.brand,
-    category: item.category
-  }))
+  name: item.name,
+  brand: item.brand,
+  reference: item.reference,
+  category: item.category,
+  abv: item.abv,
+  notes: item.notes
+}))
 
   const recipes = generateRecipesFromInventory(
     kind,
