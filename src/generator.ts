@@ -1,6 +1,6 @@
 
 import type { Recipe, DrinkType } from './types'
-
+import { classifyInventory, type InventoryProduct } from './inventory'
 type ProfileSpec = {
   spirits: string[]
   accents: string[]
