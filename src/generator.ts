@@ -4,8 +4,8 @@ import {
   type InventoryProduct,
   type ClassifiedProduct,
 } from './inventory'
-import { findIngredient } from './ingredients'
-import { compareIngredients } from './pairing'
+import { findIngredient } from './engine/ingredients'
+import { compareIngredients } from './engine/pairing'
 
 type ProfileSpec = {
   spirits: string[]
