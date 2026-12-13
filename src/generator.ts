@@ -1,6 +1,12 @@
-
 import type { Recipe, DrinkType } from './types'
-import { classifyInventory, type InventoryProduct } from './inventory'
+import {
+  classifyInventory,
+  type InventoryProduct,
+  type ClassifiedProduct,
+} from './inventory'
+import { findIngredient } from './ingredients'
+import { compareIngredients } from './pairing'
+
 type ProfileSpec = {
   spirits: string[]
   accents: string[]
@@ -25,8 +31,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop d’agave', 'Sirop de citronnelle', 'Cordial d’agrumes'],
     garnish: ['Twist de citron jaune', 'Zeste de pamplemousse', 'Quartier de mandarine'],
     glass: ['Coupe', 'Highball', 'Nick & Nora'],
-    notes: 'Agrumes nets, huiles essentielles, acidité vive et finale fraîche.'
+    notes: 'Agrumes nets, huiles essentielles, acidité vive et finale fraîche.',
   },
+
   fruite: {
     spirits: ['Vodka', 'Gin', 'Rhum blanc', 'Pisco', 'Tequila blanco'],
     accents: ['Purée de framboise', 'Liqueur de mûre', 'Purée de pêche', 'Cordial de fraise', 'Liqueur de cassis'],
@@ -37,8 +44,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop de fruits rouges', 'Sirop de pêche', 'Sirop simple'],
     garnish: ['Framboise fraîche', 'Fine tranche de pêche', 'Fraise et feuille de menthe'],
     glass: ['Coupe', 'Highball', 'Tumbler'],
-    notes: 'Fruit identifiable, fraîcheur préservée et sucre maîtrisé.'
+    notes: 'Fruit identifiable, fraîcheur préservée et sucre maîtrisé.',
   },
+
   floral: {
     spirits: ['Gin', 'Vodka', 'Pisco', 'Rhum blanc', 'Eau-de-vie de poire'],
     accents: ['Liqueur de fleur de sureau', 'Liqueur de violette', 'Eau de rose alimentaire', 'Liqueur de litchi', 'Cordial de fleur d’oranger'],
@@ -49,8 +57,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop de miel léger', 'Sirop de rose', 'Sirop de litchi'],
     garnish: ['Pétale comestible', 'Litchi frais', 'Ruban de concombre'],
     glass: ['Coupe', 'Nick & Nora', 'Flûte'],
-    notes: 'Notes florales délicates, dosage prudent et acidité équilibrée.'
+    notes: 'Notes florales délicates, dosage prudent et acidité équilibrée.',
   },
+
   amer: {
     spirits: ['Gin', 'Bourbon', 'Rye whiskey', 'Tequila reposado', 'Rhum ambré'],
     accents: ['Bitter rouge', 'Amaro', 'Gentiane', 'Vermouth rouge', 'Bitter orange'],
@@ -61,8 +70,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop léger', 'Sirop de sucre brun', 'Miel léger'],
     garnish: ['Zeste d’orange exprimé', 'Pamplemousse séché', 'Olive verte'],
     glass: ['Old Fashioned', 'Nick & Nora', 'Highball'],
-    notes: 'Amertume structurée, douceur courte et finale longue.'
+    notes: 'Amertume structurée, douceur courte et finale longue.',
   },
+
   epice: {
     spirits: ['Rhum ambré', 'Bourbon', 'Tequila reposado', 'Gin', 'Vodka'],
     accents: ['Liqueur de gingembre', 'Gingembre frais', 'Falernum', 'Piment doux infusé', 'Liqueur de cannelle'],
@@ -73,8 +83,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop de miel', 'Sirop de gingembre', 'Sirop de cannelle'],
     garnish: ['Gingembre frais', 'Fine lamelle de piment doux', 'Zeste de citron vert'],
     glass: ['Tumbler', 'Highball', 'Coupe'],
-    notes: 'Chaleur progressive, épices lisibles et équilibre entre piquant, acidité et sucre.'
+    notes: 'Chaleur progressive, épices lisibles et équilibre entre piquant, acidité et sucre.',
   },
+
   boise: {
     spirits: ['Bourbon', 'Rye whiskey', 'Cognac', 'Rhum vieux', 'Calvados'],
     accents: ['Amaro boisé', 'Liqueur de noix', 'Liqueur de café', 'Vermouth rouge', 'Liqueur de cacao'],
@@ -85,8 +96,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop d’érable', 'Demerara', 'Sirop de miel'],
     garnish: ['Zeste d’orange', 'Noix torréfiée', 'Pomme séchée'],
     glass: ['Old Fashioned', 'Nick & Nora', 'Tumbler'],
-    notes: 'Bois, torréfaction et épices douces. Texture ronde et sucre discret.'
+    notes: 'Bois, torréfaction et épices douces. Texture ronde et sucre discret.',
   },
+
   herbace: {
     spirits: ['Gin', 'Tequila blanco', 'Rhum blanc', 'Vodka', 'Pisco'],
     accents: ['Chartreuse verte', 'Basilic frais', 'Menthe fraîche', 'Liqueur de génépi', 'Cordial de romarin'],
@@ -97,8 +109,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop de basilic', 'Sirop de verveine', 'Sirop léger'],
     garnish: ['Sommité de basilic', 'Brin de romarin', 'Feuille de menthe'],
     glass: ['Highball', 'Coupe', 'Nick & Nora'],
-    notes: 'Végétal frais, herbes identifiables et extraction douce.'
+    notes: 'Végétal frais, herbes identifiables et extraction douce.',
   },
+
   gourmand: {
     spirits: ['Bourbon', 'Rhum ambré', 'Cognac', 'Vodka', 'Rhum vieux'],
     accents: ['Liqueur de cacao', 'Liqueur de café', 'Liqueur de noisette', 'Liqueur de vanille', 'Amaretto'],
@@ -109,8 +122,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop de vanille', 'Sirop de caramel', 'Demerara'],
     garnish: ['Cacao râpé', 'Noisette torréfiée', 'Zeste d’orange'],
     glass: ['Old Fashioned', 'Coupe', 'Tumbler'],
-    notes: 'Rondeur, notes pâtissières et texture. La douceur doit rester équilibrée.'
+    notes: 'Rondeur, notes pâtissières et texture. La douceur doit rester équilibrée.',
   },
+
   sec: {
     spirits: ['Gin', 'Vodka', 'Rye whiskey', 'Tequila blanco', 'Cognac'],
     accents: ['Vermouth dry', 'Fino sherry', 'Manzanilla', 'Bitter sec', 'Cordial de citron peu sucré'],
@@ -121,8 +135,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Solution saline 10 %', 'Cordial sec', 'Sirop très léger'],
     garnish: ['Twist de citron', 'Olive verte', 'Zeste de pamplemousse'],
     glass: ['Nick & Nora', 'Coupe', 'Highball'],
-    notes: 'Profil tendu et peu sucré, salinité mesurée et finale nette.'
+    notes: 'Profil tendu et peu sucré, salinité mesurée et finale nette.',
   },
+
   frais: {
     spirits: ['Gin', 'Vodka', 'Rhum blanc', 'Tequila blanco', 'Pisco'],
     accents: ['Concombre frais', 'Menthe fraîche', 'Liqueur de sureau', 'Cordial de concombre', 'Aloe vera alimentaire'],
@@ -133,45 +148,120 @@ const profileSpecs: Record<string, ProfileSpec> = {
     mockSweeteners: ['Sirop léger de menthe', 'Sirop de concombre', 'Sirop simple'],
     garnish: ['Concombre et menthe', 'Feuille de menthe', 'Zeste de citron vert'],
     glass: ['Highball', 'Tumbler', 'Coupe'],
-    notes: 'Fraîcheur immédiate, dilution maîtrisée et aromatique légère.'
-  }
+    notes: 'Fraîcheur immédiate, dilution maîtrisée et aromatique légère.',
+  },
 }
-
-const normalize = (value: string) =>
-  value.toLocaleLowerCase('fr').normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '').trim()
+const normalize = (value: string): string =>
+  value
+    .toLocaleLowerCase('fr')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’']/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 const cocktailMethods = [
-  ['Verser les ingrédients liquides dans un shaker rempli de glace.', 'Shaker vivement 10 à 12 secondes.', 'Double filtrer dans une verrerie refroidie.'],
-  ['Verser les ingrédients dans un verre à mélange rempli de glace.', 'Remuer 20 à 25 secondes pour refroidir et diluer.', 'Filtrer sur un gros glaçon dans le verre rafraîchi.'],
-  ['Déposer les éléments frais dans le shaker et les presser délicatement si nécessaire.', 'Ajouter les liquides et la glace, puis shaker brièvement.', 'Double filtrer sur glace fraîche.'],
-  ['Verser les ingrédients dans un shaker avec de la glace.', 'Shaker puis filtrer dans un verre rempli de glace.', 'Compléter avec 60 à 80 ml d’eau pétillante et mélanger délicatement.'],
-  ['Verser les ingrédients dans un shaker avec de la glace.', 'Shaker énergiquement pour obtenir une texture bien froide.', 'Double filtrer dans une coupe froide.']
+  [
+    'Verser les ingrédients liquides dans un shaker rempli de glace.',
+    'Shaker vivement 10 à 12 secondes.',
+    'Double filtrer dans une verrerie refroidie.',
+  ],
+  [
+    'Verser les ingrédients dans un verre à mélange rempli de glace.',
+    'Remuer 20 à 25 secondes pour refroidir et diluer.',
+    'Filtrer sur un gros glaçon dans le verre rafraîchi.',
+  ],
+  [
+    'Déposer les éléments frais dans le shaker et les presser délicatement si nécessaire.',
+    'Ajouter les liquides et la glace, puis shaker brièvement.',
+    'Double filtrer sur glace fraîche.',
+  ],
+  [
+    'Verser les ingrédients dans un shaker avec de la glace.',
+    'Shaker puis filtrer dans un verre rempli de glace.',
+    'Compléter avec 60 à 80 ml d’eau pétillante et mélanger délicatement.',
+  ],
+  [
+    'Verser les ingrédients dans un shaker avec de la glace.',
+    'Shaker énergiquement pour obtenir une texture bien froide.',
+    'Double filtrer dans une coupe froide.',
+  ],
 ]
 
 const mocktailMethods = [
-  ['Assembler les ingrédients dans un shaker rempli de glace.', 'Shaker brièvement puis filtrer sur glace fraîche.'],
-  ['Verser les ingrédients dans un verre à mélange avec de la glace.', 'Remuer doucement pour homogénéiser et refroidir.', 'Servir sur un gros glaçon.'],
-  ['Déposer les éléments frais dans le verre et les presser délicatement.', 'Ajouter les liquides et la glace, puis mélanger doucement.'],
-  ['Verser les ingrédients dans un highball rempli de glace.', 'Compléter avec 80 à 100 ml d’eau pétillante.', 'Mélanger une seule fois à la cuillère.'],
-  ['Shaker les ingrédients avec de la glace.', 'Double filtrer dans une coupe froide.']
+  [
+    'Assembler les ingrédients dans un shaker rempli de glace.',
+    'Shaker brièvement puis filtrer sur glace fraîche.',
+  ],
+  [
+    'Verser les ingrédients dans un verre à mélange avec de la glace.',
+    'Remuer doucement pour homogénéiser et refroidir.',
+    'Servir sur un gros glaçon.',
+  ],
+  [
+    'Déposer les éléments frais dans le verre et les presser délicatement.',
+    'Ajouter les liquides et la glace, puis mélanger doucement.',
+  ],
+  [
+    'Verser les ingrédients dans un highball rempli de glace.',
+    'Compléter avec 80 à 100 ml d’eau pétillante.',
+    'Mélanger une seule fois à la cuillère.',
+  ],
+  [
+    'Shaker les ingrédients avec de la glace.',
+    'Double filtrer dans une coupe froide.',
+  ],
 ]
 
 const names = [
-  'Éclat', 'Contrepoint', 'Lisière', 'Équinoxe', 'Traverse',
-  'Sillage', 'Accord', 'Canopée', 'Velours', 'Perspective',
-  'Vertige', 'Clair-obscur', 'Rivage', 'Herbier', 'Empreinte'
+  'Éclat',
+  'Contrepoint',
+  'Lisière',
+  'Équinoxe',
+  'Traverse',
+  'Sillage',
+  'Accord',
+  'Canopée',
+  'Velours',
+  'Perspective',
+  'Vertige',
+  'Clair-obscur',
+  'Rivage',
+  'Herbier',
+  'Empreinte',
 ]
 
 function pick<T>(items: T[], index: number): T {
-  return items[index % items.length]
+  return items[((index % items.length) + items.length) % items.length]
 }
 
-function amountFor(index: number, strength: string, type: DrinkType) {
-  if (type === 'mocktail') return ['70 ml', '60 ml', '75 ml', '65 ml', '80 ml'][index]
-  if (strength === 'strong') return ['60 ml', '65 ml', '55 ml', '60 ml', '65 ml'][index]
-  if (strength === 'light') return ['40 ml', '45 ml', '40 ml', '45 ml', '40 ml'][index]
-  return ['50 ml', '55 ml', '50 ml', '55 ml', '50 ml'][index]
+function amountFor(
+  index: number,
+  strength: string,
+  type: DrinkType
+): string {
+  const safeIndex = ((index % 5) + 5) % 5
+
+  if (type === 'mocktail') {
+    return ['70 ml', '60 ml', '75 ml', '65 ml', '80 ml'][safeIndex]
+  }
+
+  if (strength === 'strong') {
+    return ['60 ml', '65 ml', '55 ml', '60 ml', '65 ml'][safeIndex]
+  }
+
+  if (strength === 'light') {
+    return ['40 ml', '45 ml', '40 ml', '45 ml', '40 ml'][safeIndex]
+  }
+
+  return ['50 ml', '55 ml', '50 ml', '55 ml', '50 ml'][safeIndex]
+}
+
+function getSafeSeed(seed: number): number {
+  return Number.isFinite(seed)
+    ? Math.abs(Math.trunc(seed))
+    : Date.now()
 }
 
 export function generateRecipes(
@@ -181,62 +271,105 @@ export function generateRecipes(
   seed = Date.now(),
   ingredientText = ''
 ): Recipe[] {
-  const actualType: DrinkType = type === 'mocktail' ? 'mocktail' : 'cocktail'
+  const actualType: DrinkType =
+    type === 'mocktail' ? 'mocktail' : 'cocktail'
+
   const key = normalize(profile)
   const spec = profileSpecs[key] ?? profileSpecs.agrume
-  const requested = ingredientText.split(/[,;\n]+/).map(v => v.trim()).filter(Boolean)
-  const safeSeed = Math.abs(Math.floor(seed))
+
+  const requested = ingredientText
+    .split(/[,;\n]+/)
+    .map(value => value.trim())
+    .filter(Boolean)
+
+  const safeSeed = getSafeSeed(seed)
 
   return Array.from({ length: 5 }, (_, i) => {
     const variant = (safeSeed + i) % 5
+
     const spirit = actualType === 'cocktail'
       ? pick(spec.spirits, variant)
       : pick(spec.mockBases, variant)
+
     const accent = actualType === 'cocktail'
       ? pick(spec.accents, variant)
       : pick(spec.mockAccents, variant)
-    const acid = pick(spec.acids, (variant + 1) % spec.acids.length)
+
+    const acid = pick(
+      spec.acids,
+      (variant + 1) % spec.acids.length
+    )
+
     const sweet = actualType === 'cocktail'
       ? pick(spec.sweeteners, (variant + 2) % spec.sweeteners.length)
       : pick(spec.mockSweeteners, variant)
 
     const sparkling = variant === 3
-    const stirred = variant === 1 || (key === 'sec' && variant === 0)
+
+    const stirred = variant === 1 ||
+      (key === 'sec' && variant === 0)
+
     const amount = amountFor(i, strength, actualType)
+
     const accentAmount = actualType === 'mocktail'
-      ? (variant === 2 ? '25 ml' : '20 ml')
-      : (variant === 1 ? '20 ml' : variant === 3 ? '15 ml' : '12,5 ml')
-    const acidAmount = variant === 1 ? '15 ml' : variant === 3 ? '15 ml' : '20 ml'
+      ? variant === 2 ? '25 ml' : '20 ml'
+      : variant === 1 ? '20 ml'
+        : variant === 3 ? '15 ml' : '12,5 ml'
+
+    const acidAmount = variant === 1 || variant === 3
+      ? '15 ml'
+      : '20 ml'
+
     const sweetAmount = normalize(sweet).includes('solution saline')
       ? '2 gouttes'
-      : variant === 1 ? '5 ml' : variant === 3 ? '7,5 ml' : '10 ml'
+      : variant === 1 ? '5 ml'
+        : variant === 3 ? '7,5 ml' : '10 ml'
 
-    const ingredients = [
+    const ingredients: Recipe['ingredients'] = [
       { name: spirit, amount },
       { name: accent, amount: accentAmount },
       { name: acid, amount: acidAmount },
       { name: sweet, amount: sweetAmount },
-      ...requested.filter(name =>
-        ![spirit, accent, acid, sweet].some(item => normalize(item) === normalize(name))
-      ).map(name => ({ name, amount: 'À doser après essai' }))
+      ...requested
+        .filter(name =>
+          ![spirit, accent, acid, sweet].some(
+            item => normalize(item) === normalize(name)
+          )
+        )
+        .map(name => ({
+          name,
+          amount: 'À doser après essai',
+        })),
     ]
 
     if (sparkling) {
       ingredients.push({
         name: 'Eau pétillante',
-        amount: actualType === 'mocktail' ? '100 ml' : '60 ml'
+        amount: actualType === 'mocktail' ? '100 ml' : '60 ml',
       })
     }
 
-    if (actualType === 'mocktail' && (key === 'gourmand' || key === 'boise')) {
-      ingredients.push({ name: 'Lait végétal ou mousse légère', amount: '30 ml (optionnel)' })
+    if (
+      actualType === 'mocktail' &&
+      (key === 'gourmand' || key === 'boise')
+    ) {
+      ingredients.push({
+        name: 'Lait végétal ou mousse légère',
+        amount: '30 ml (optionnel)',
+      })
     }
 
     const method = actualType === 'mocktail'
       ? mocktailMethods[variant]
       : cocktailMethods[variant]
+
     const glass = pick(spec.glass, variant)
-    const garnish = pick(spec.garnish, (variant + 1) % spec.garnish.length)
+
+    const garnish = pick(
+      spec.garnish,
+      (variant + 1) % spec.garnish.length
+    )
+
     const recipeName = names[(safeSeed + i * 3) % names.length]
 
     return {
@@ -259,12 +392,10 @@ export function generateRecipes(
       glass,
       garnish,
       notes: `Profil ${profile || 'agrume'} : ${spec.notes} Structure ${stirred ? 'remuée' : sparkling ? 'allongée' : 'shakée'} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai. Prototype de création, à valider avant service.`,
-      original: true
+      original: true,
     } satisfies Recipe
   })
 }
-
-
 const profileAromas: Record<string, string[]> = {
   agrume: ['citrus', 'fresh'],
   fruite: ['fruity', 'citrus'],
@@ -275,74 +406,201 @@ const profileAromas: Record<string, string[]> = {
   herbace: ['herbal', 'fresh'],
   gourmand: ['gourmand', 'woody'],
   sec: ['bitter', 'saline', 'herbal'],
-  frais: ['fresh', 'citrus', 'herbal']
+  frais: ['fresh', 'citrus', 'herbal'],
 }
 
+type InventoryRole = 'base' | 'modifier' | 'acid' | 'sweet'
+
+function getProductKey(item: ClassifiedProduct): string {
+  return normalize(
+    `${item.product.name}|${item.product.brand ?? ''}`
+  )
+}
+
+function isEligibleProduct(
+  item: ClassifiedProduct,
+  role: InventoryRole,
+  type: DrinkType
+): boolean {
+  if (item.confidence === 'low') return false
+
+  const productText = normalize([
+    item.product.name,
+    item.product.reference ?? '',
+    item.product.category ?? '',
+  ].join(' '))
+
+  if (role === 'base' && type === 'cocktail') {
+    return (
+      item.family === 'spirit' &&
+      item.alcohol !== 'non-alcoholic'
+    )
+  }
+
+  if (role === 'base' && type === 'mocktail') {
+    return (
+      item.alcohol === 'non-alcoholic' ||
+      (
+        item.alcohol === 'unknown' &&
+        [
+          'juice',
+          'puree',
+          'soft',
+          'non-alcoholic-base',
+        ].includes(item.family)
+      )
+    )
+  }
+
+  if (role === 'acid') {
+    const acidKeywords = [
+      'citron',
+      'lime',
+      'yuzu',
+      'verjus',
+      'pamplemousse',
+      'vinaigre',
+    ]
+
+    return (
+      item.roles.includes('acid') ||
+      acidKeywords.some(term => productText.includes(term))
+    )
+  }
+
+  if (role === 'modifier' && type === 'mocktail') {
+    return (
+      item.roles.includes('modifier') ||
+      item.roles.includes('flavor') ||
+      item.roles.includes('mixer')
+    )
+  }
+
+  return item.roles.includes(role)
+}
+
+/**
+ * Cherche un ingrédient du catalogue correspondant au produit.
+ * Les références sont également testées pour les produits de marque.
+ */
+function findCatalogIngredient(
+  item: ClassifiedProduct
+) {
+  return (
+    findIngredient(item.product.name) ??
+    (item.product.reference
+      ? findIngredient(item.product.reference)
+      : undefined)
+  )
+}
+
+/**
+ * Ajoute un bonus lorsqu'une association est reconnue
+ * par le moteur de pairing.
+ *
+ * Si un produit n'existe pas dans le catalogue,
+ * sa sélection reste possible grâce à sa classification.
+ */
+function getPairingBoost(
+  base: ClassifiedProduct | undefined,
+  candidate: ClassifiedProduct
+): number {
+  if (!base) return 0
+
+  const baseIngredient = findCatalogIngredient(base)
+  const candidateIngredient = findCatalogIngredient(candidate)
+
+  if (!baseIngredient || !candidateIngredient) {
+    return 0
+  }
+
+  const comparison = compareIngredients(
+    baseIngredient,
+    candidateIngredient
+  )
+
+  return Math.round(comparison.score * 0.1)
+}
+
+/**
+ * Classe les produits selon leur rôle,
+ * leur profil aromatique et leur compatibilité avec la base.
+ */
+function scoreInventoryProduct(
+  item: ClassifiedProduct,
+  targets: string[],
+  selectedBase?: ClassifiedProduct
+): number {
+  const aromaScore = item.aromas.reduce(
+    (score, aroma) =>
+      score + (targets.includes(aroma) ? 4 : 0),
+    0
+  )
+
+  const confidenceScore = item.confidence === 'high'
+    ? 3
+    : item.confidence === 'medium'
+      ? 1
+      : 0
+
+  const pairingScore = getPairingBoost(
+    selectedBase,
+    item
+  )
+
+  return aromaScore + confidenceScore + pairingScore
+}
+
+/**
+ * Sélectionne un produit disponible dans l'inventaire.
+ */
 function selectAromaticProduct(
-  classified: ReturnType<typeof classifyInventory>,
-  role: 'base' | 'modifier' | 'acid' | 'sweet',
+  classified: ClassifiedProduct[],
+  role: InventoryRole,
   profile: string,
   offset: number,
   type: DrinkType,
-  used: Set<string>
-) {
+  used: Set<string>,
+  selectedBase?: ClassifiedProduct
+): ClassifiedProduct | undefined {
   const targets = profileAromas[profile] ?? profileAromas.agrume
 
-  const eligible = classified.filter(item => {
-    const productKey = `${item.product.name}|${item.product.brand ?? ''}`
+  const eligible = classified.filter(item =>
+    !used.has(getProductKey(item)) &&
+    isEligibleProduct(item, role, type)
+  )
 
-    if (used.has(productKey) || item.confidence === 'low') return false
-
-    if (role === 'base' && type === 'cocktail') {
-      return item.family === 'spirit' &&
-        item.alcohol !== 'non-alcoholic'
-    }
-
-    if (role === 'base' && type === 'mocktail') {
-      return item.alcohol === 'non-alcoholic' ||
-        (item.alcohol === 'unknown' &&
-          ['juice', 'puree', 'soft', 'non-alcoholic-base'].includes(item.family))
-    }
-
-    if (role === 'acid') {
-      const text = normalize(
-        `${item.product.name} ${item.product.reference ?? ''}`
-      )
-      return item.roles.includes('acid') ||
-        ['citron', 'lime', 'yuzu', 'verjus', 'pamplemousse']
-          .some(term => text.includes(term))
-    }
-
-    if (role === 'modifier' && type === 'mocktail') {
-      return item.roles.includes('modifier') ||
-        item.roles.includes('flavor') ||
-        item.roles.includes('mixer')
-    }
-
-    return item.roles.includes(role)
-  })
-
-  if (!eligible.length) return undefined
+  if (eligible.length === 0) {
+    return undefined
+  }
 
   const ranked = eligible
     .map(item => ({
       item,
-      score: item.aromas.reduce(
-        (score, aroma) => score + (targets.includes(aroma) ? 2 : 0),
-        0
-      )
+      score: scoreInventoryProduct(
+        item,
+        targets,
+        selectedBase
+      ),
     }))
     .sort((a, b) => b.score - a.score)
 
   const bestScore = ranked[0].score
-  const bestMatches = ranked.filter(item => item.score === bestScore)
-  const selected = bestMatches[offset % bestMatches.length].item
 
-  used.add(`${selected.product.name}|${selected.product.brand ?? ''}`)
+  const bestMatches = ranked.filter(
+    item => item.score === bestScore
+  )
+
+  const safeOffset = Math.abs(Math.trunc(offset))
+
+  const selected = bestMatches[
+    safeOffset % bestMatches.length
+  ].item
+
+  used.add(getProductKey(selected))
 
   return selected
 }
-
 export function generateRecipesFromInventory(
   type: DrinkType | 'surprise',
   profile: string,
@@ -354,51 +612,75 @@ export function generateRecipesFromInventory(
     type === 'mocktail' ? 'mocktail' : 'cocktail'
 
   const key = normalize(profile)
-  const safeSeed = Math.abs(Math.floor(seed))
+  const safeSeed = getSafeSeed(seed)
+
   const classified = classifyInventory(inventory)
 
   const recipes = generateRecipes(
     actualType,
     profile,
     strength,
-    seed
+    safeSeed
   )
 
-  const roles = ['base', 'modifier', 'acid', 'sweet'] as const
+  const roles: InventoryRole[] = [
+    'base',
+    'modifier',
+    'acid',
+    'sweet',
+  ]
 
   return recipes.map((recipe, recipeIndex) => {
     const used = new Set<string>()
+
     const variant = (safeSeed + recipeIndex) % 5
 
-    const ingredients = recipe.ingredients.map((ingredient, index) => {
-      if (index >= roles.length) {
+    let selectedBase: ClassifiedProduct | undefined
+
+    const ingredients = recipe.ingredients.map(
+      (ingredient, index) => {
+        // Les ingrédients supplémentaires (garnitures,
+        // eau pétillante, mousse...) ne sont pas remplacés.
+        if (index >= roles.length) {
+          return {
+            ...ingredient,
+            amount: `À prévoir · ${ingredient.amount}`,
+          }
+        }
+
+        const role = roles[index]
+
+        const selected = selectAromaticProduct(
+          classified,
+          role,
+          key,
+          variant + recipeIndex,
+          actualType,
+          used,
+          selectedBase
+        )
+
+        if (!selected) {
+          return {
+            ...ingredient,
+            amount: `À prévoir · ${ingredient.amount}`,
+          }
+        }
+
+        if (role === 'base') {
+          selectedBase = selected
+        }
+
         return {
           ...ingredient,
-          amount: `À prévoir · ${ingredient.amount}`
+          name: `${selected.product.name}${
+            selected.product.brand
+              ? ` · ${selected.product.brand}`
+              : ''
+          }`,
         }
       }
-
-      const selected = selectAromaticProduct(
-        classified,
-        roles[index],
-        key,
-        variant + recipeIndex,
-        actualType,
-        used
-      )
-
-      if (!selected) {
-        return {
-          ...ingredient,
-          amount: `À prévoir · ${ingredient.amount}`
-        }
-      }
-
-      return {
-        ...ingredient,
-        name: `${selected.product.name}${selected.product.brand ? ` · ${selected.product.brand}` : ''}`
-      }
-    })
+    )
 
     return {
       ...recipe,
@@ -407,7 +689,7 @@ export function generateRecipesFromInventory(
         ? 'Création sans alcool · inventaire'
         : 'Création avec inventaire',
       ingredients,
-      notes: `${recipe.notes} Sélection des produits selon leur rôle et leur compatibilité aromatique avec le profil ${profile}. Les ingrédients absents sont signalés « À prévoir ». Les dosages et équilibres restent à valider avant service.`
+      notes: `${recipe.notes} Sélection des produits selon leur rôle, leur profil aromatique et leur compatibilité avec la base lorsque celle-ci est reconnue dans le catalogue. Les ingrédients absents sont signalés « À prévoir ». Les dosages et équilibres restent à valider avant service.`,
     }
   })
 }
