@@ -264,11 +264,6 @@ export function generateRecipes(
   })
 }
 
-export type InventoryProduct = {
-  name: string
-  brand?: string
-  category?: string
-}
 
 function findInventoryProduct(
   candidates: string[],
