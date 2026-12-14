@@ -175,7 +175,7 @@ export function generateBalanceSuggestions(
     )
   } else if (acidity < 1.5) {
     suggestions.push(
-      'Ajouter une touche d’agrume ou de verjus pour apporter de la tension.'
+      'Ajouter une touche d’agrume pour apporter de la tension.'
     )
   }
 
