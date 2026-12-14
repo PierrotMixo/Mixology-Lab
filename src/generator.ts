@@ -355,18 +355,23 @@ export function generateRecipes(
         amount: '30 ml (optionnel)',
       })
     }
-    const hasVermouth =
-      normalize(accent).includes('vermouth')
+    
+    const hasVermouth = ingredients.some(item =>
+      normalize(item.name).includes('vermouth')
+    )
 
     const method = actualType === 'mocktail'
-  ? sparkling
-    ? mocktailMethods[3]
-    : mocktailMethods[0]
-  : sparkling
-    ? cocktailMethods[3]
-    : hasVermouth
-    : cocktailMethods[0]
+      ? sparkling
+        ? mocktailMethods[3]
+        : mocktailMethods[0]
+      : sparkling
+        ? cocktailMethods[3]
+        : hasVermouth
+          ? cocktailMethods[1]
+          : cocktailMethods[0]
+
     const glass = pick(spec.glass, variant)
+    
 
     const garnish = pick(
       spec.garnish,
