@@ -35,6 +35,9 @@ jobs:
       - name: Installer les dépendances
         run: npm install --no-audit --no-fund
 
-      - name: Compiler le projet
+      - name: Compiler l'application
         run: npm run build
+
+      - name: Compiler les fonctions Netlify
+        run: npx --yes netlify-cli functions:build
         
