@@ -38,4 +38,9 @@ jobs:
       - name: Compiler l'application
         run: npm run build
 
-    run: npx --yes netlify-cli functions:build --src netlify/functions
+      - name: Compiler les fonctions Netlify
+        run: npx --yes netlify-cli functions:build --src netlify/functions
+
+      - name: Vérifier les types TypeScript des fonctions
+        run: npx tsc --project tsconfig.functions.json
+        
