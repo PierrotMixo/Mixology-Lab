@@ -364,7 +364,7 @@ export function generateRecipes(
     : mocktailMethods[0]
   : sparkling
     ? cocktailMethods[3]
-      : hasVermouth
+    : hasVermouth
     : cocktailMethods[0]
     const glass = pick(spec.glass, variant)
 
