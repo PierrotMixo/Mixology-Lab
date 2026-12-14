@@ -355,6 +355,8 @@ export function generateRecipes(
         amount: '30 ml (optionnel)',
       })
     }
+    const hasVermouth =
+      normalize(accent).includes('vermouth')
 
     const method = actualType === 'mocktail'
   ? sparkling
