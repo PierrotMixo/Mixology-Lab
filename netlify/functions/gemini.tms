@@ -28,7 +28,7 @@ export default async (req: Request) => {
     );
   }
 
-  const apiKey = Netlify.env.get("GEMINI_API_KEY");
+  const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
     return Response.json(
@@ -37,20 +37,29 @@ export default async (req: Request) => {
     );
   }
 
+  let body: { message?: unknown };
+
   try {
-    const body = await req.json() as { message?: unknown };
+    body = await req.json() as { message?: unknown };
+  } catch {
+    return Response.json(
+      { error: "Corps de requête JSON invalide." },
+      { status: 400 }
+    );
+  }
 
-    if (
-      typeof body.message !== "string" ||
-      !body.message.trim() ||
-      body.message.length > 4000
-    ) {
-      return Response.json(
-        { error: "Message invalide (maximum 4000 caractères)." },
-        { status: 400 }
-      );
-    }
+  if (
+    typeof body.message !== "string" ||
+    !body.message.trim() ||
+    body.message.length > 4000
+  ) {
+    return Response.json(
+      { error: "Message invalide (maximum 4000 caractères)." },
+      { status: 400 }
+    );
+  }
 
+  try {
     const ai = new GoogleGenAI({ apiKey });
 
     const response = await ai.models.generateContent({
@@ -58,7 +67,6 @@ export default async (req: Request) => {
       contents: body.message.trim(),
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.7,
       },
     });
 
