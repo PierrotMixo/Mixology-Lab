@@ -131,7 +131,7 @@ const keywordRules: {
   {
     family: 'acid',
     roles: ['acid'],
-    words: ['citron', 'lime', 'yuzu', 'verjus', 'vinaigre']
+    words: ['citron', 'lime', 'yuzu', 'vinaigre']
   },
   {
     family: 'soft',
