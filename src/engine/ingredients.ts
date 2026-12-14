@@ -1115,19 +1115,6 @@ export const ingredients: Ingredient[] = [
     notes: 'La recette et la concentration en vinaigre doivent être documentées.'
   },
   {
-    id: 'verjus',
-    name: 'Verjus',
-    aliases: ['Jus de raisin vert'],
-    family: 'préparations',
-    subfamily: 'Jus acide',
-    forms: ['juice', 'liquid'],
-    roles: ['acidité'],
-    aromas: ['raisin', 'végétal', 'fruit blanc'],
-    taste: { acidity: 3, sweetness: 1, bitterness: 0, body: 2, intensity: 2 },
-    pairingTags: ['gin', 'vin blanc', 'pomme', 'poire', 'herbes'],
-    notes: 'Alternative acidulée au citron, avec un profil différent.'
-  },
-  {
     id: 'grenadine-juice',
     name: 'Jus de grenade',
     aliases: ['Grenade fraîche'],
