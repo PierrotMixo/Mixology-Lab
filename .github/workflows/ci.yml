@@ -38,6 +38,4 @@ jobs:
       - name: Compiler l'application
         run: npm run build
 
-      - name: Compiler les fonctions Netlify
-        run: npx --yes netlify-cli functions:build
-        
+    run: npx --yes netlify-cli functions:build --src netlify/functions
