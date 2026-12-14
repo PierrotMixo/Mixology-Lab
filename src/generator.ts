@@ -1,3 +1,4 @@
+
 import type { Recipe, DrinkType } from './types'
 import {
   classifyInventory,
@@ -26,7 +27,7 @@ const profileSpecs: Record<string, ProfileSpec> = {
     accents: ['Liqueur de pamplemousse', 'Triple sec', 'Cordial de yuzu', 'Liqueur de bergamote', 'Liqueur d’orange'],
     acids: ['Jus de citron vert', 'Jus de citron jaune', 'Jus de pamplemousse rose'],
     sweeteners: ['Sirop d’agave', 'Cordial d’agrumes', 'Sirop simple'],
-    mockBases: ['Thé blanc infusé à froid', 'Eau de coco', 'Verjus désalcoolisé', 'Infusion de citronnelle', 'Jus de raisin blanc'],
+    mockBases: ['Thé blanc infusé à froid', 'Eau de coco', 'Infusion de citronnelle', 'Jus de raisin blanc'],
     mockAccents: ['Cordial de yuzu', 'Shrub de pamplemousse', 'Jus de mandarine', 'Cordial de bergamote', 'Zeste d’orange infusé'],
     mockSweeteners: ['Sirop d’agave', 'Sirop de citronnelle', 'Cordial d’agrumes'],
     garnish: ['Twist de citron jaune', 'Zeste de pamplemousse', 'Quartier de mandarine'],
@@ -37,7 +38,7 @@ const profileSpecs: Record<string, ProfileSpec> = {
   fruite: {
     spirits: ['Vodka', 'Gin', 'Rhum blanc', 'Pisco', 'Tequila blanco'],
     accents: ['Purée de framboise', 'Liqueur de mûre', 'Purée de pêche', 'Cordial de fraise', 'Liqueur de cassis'],
-    acids: ['Jus de citron jaune', 'Jus de citron vert', 'Verjus'],
+    acids: ['Jus de citron jaune', 'Jus de citron vert'],
     sweeteners: ['Sirop de framboise', 'Sirop de pêche', 'Sirop simple'],
     mockBases: ['Thé noir léger', 'Jus de pomme trouble', 'Infusion d’hibiscus', 'Jus de raisin rouge', 'Eau de fraise'],
     mockAccents: ['Purée de framboise', 'Purée de pêche', 'Coulis de fraise', 'Shrub de mûre', 'Jus de cassis'],
@@ -50,7 +51,7 @@ const profileSpecs: Record<string, ProfileSpec> = {
   floral: {
     spirits: ['Gin', 'Vodka', 'Pisco', 'Rhum blanc', 'Eau-de-vie de poire'],
     accents: ['Liqueur de fleur de sureau', 'Liqueur de violette', 'Eau de rose alimentaire', 'Liqueur de litchi', 'Cordial de fleur d’oranger'],
-    acids: ['Jus de citron jaune', 'Verjus', 'Jus de citron vert'],
+    acids: ['Jus de citron jaune', 'Jus de citron vert'],
     sweeteners: ['Sirop de rose', 'Sirop de miel léger', 'Sirop de litchi'],
     mockBases: ['Thé blanc', 'Infusion de camomille', 'Eau de concombre', 'Jus de poire', 'Infusion de jasmin'],
     mockAccents: ['Cordial de fleur de sureau sans alcool', 'Eau de rose alimentaire', 'Cordial de fleur d’oranger', 'Litchi', 'Infusion de violette'],
@@ -63,9 +64,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
   amer: {
     spirits: ['Gin', 'Bourbon', 'Rye whiskey', 'Tequila reposado', 'Rhum ambré'],
     accents: ['Bitter rouge', 'Amaro', 'Gentiane', 'Vermouth rouge', 'Bitter orange'],
-    acids: ['Cordial d’orange peu sucré', 'Jus de pamplemousse', 'Verjus'],
+    acids: ['Cordial d’orange peu sucré', 'Jus de pamplemousse'],
     sweeteners: ['Sirop léger', 'Sirop de sucre brun', 'Miel léger'],
-    mockBases: ['Thé noir corsé', 'Cold brew décaféiné', 'Infusion de gentiane sans alcool', 'Thé fumé léger', 'Verjus'],
+    mockBases: ['Thé noir corsé', 'Cold brew décaféiné', 'Infusion de gentiane sans alcool', 'Thé fumé léger'],
     mockAccents: ['Bitter sans alcool', 'Tonic bitter', 'Cordial d’orange amère', 'Shrub de pamplemousse', 'Infusion d’écorces'],
     mockSweeteners: ['Sirop léger', 'Sirop de sucre brun', 'Miel léger'],
     garnish: ['Zeste d’orange exprimé', 'Pamplemousse séché', 'Olive verte'],
@@ -89,7 +90,7 @@ const profileSpecs: Record<string, ProfileSpec> = {
   boise: {
     spirits: ['Bourbon', 'Rye whiskey', 'Cognac', 'Rhum vieux', 'Calvados'],
     accents: ['Amaro boisé', 'Liqueur de noix', 'Liqueur de café', 'Vermouth rouge', 'Liqueur de cacao'],
-    acids: ['Cordial d’orange', 'Verjus', 'Quelques gouttes de citron jaune'],
+    acids: ['Cordial d’orange', 'Quelques gouttes de citron jaune'],
     sweeteners: ['Sirop d’érable', 'Sirop de miel', 'Demerara'],
     mockBases: ['Cold brew décaféiné', 'Thé noir fumé', 'Infusion de rooibos', 'Jus de pomme réduit', 'Thé hojicha'],
     mockAccents: ['Noix torréfiée en infusion', 'Café décaféiné', 'Cacao', 'Shrub de pomme', 'Amertume sans alcool'],
@@ -102,9 +103,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
   herbace: {
     spirits: ['Gin', 'Tequila blanco', 'Rhum blanc', 'Vodka', 'Pisco'],
     accents: ['Chartreuse verte', 'Basilic frais', 'Menthe fraîche', 'Liqueur de génépi', 'Cordial de romarin'],
-    acids: ['Jus de citron vert', 'Jus de citron jaune', 'Verjus'],
+    acids: ['Jus de citron vert', 'Jus de citron jaune'],
     sweeteners: ['Sirop de basilic', 'Sirop de romarin', 'Sirop simple'],
-    mockBases: ['Thé vert', 'Eau de concombre', 'Infusion de verveine', 'Thé matcha léger', 'Verjus'],
+    mockBases: ['Thé vert', 'Eau de concombre', 'Infusion de verveine', 'Thé matcha léger'],
     mockAccents: ['Basilic frais', 'Menthe fraîche', 'Cordial de romarin', 'Verveine', 'Concombre'],
     mockSweeteners: ['Sirop de basilic', 'Sirop de verveine', 'Sirop léger'],
     garnish: ['Sommité de basilic', 'Brin de romarin', 'Feuille de menthe'],
@@ -115,7 +116,7 @@ const profileSpecs: Record<string, ProfileSpec> = {
   gourmand: {
     spirits: ['Bourbon', 'Rhum ambré', 'Cognac', 'Vodka', 'Rhum vieux'],
     accents: ['Liqueur de cacao', 'Liqueur de café', 'Liqueur de noisette', 'Liqueur de vanille', 'Amaretto'],
-    acids: ['Cordial d’orange', 'Verjus', 'Jus de citron jaune'],
+    acids: ['Cordial d’orange', 'Jus de citron jaune'],
     sweeteners: ['Sirop de vanille', 'Sirop de fève tonka', 'Demerara'],
     mockBases: ['Cold brew décaféiné', 'Lait d’avoine', 'Thé rooibos', 'Jus de poire', 'Lait de noisette'],
     mockAccents: ['Cacao', 'Café décaféiné', 'Purée de noisette', 'Vanille', 'Caramel sans alcool'],
@@ -128,10 +129,10 @@ const profileSpecs: Record<string, ProfileSpec> = {
   sec: {
     spirits: ['Gin', 'Vodka', 'Rye whiskey', 'Tequila blanco', 'Cognac'],
     accents: ['Vermouth dry', 'Fino sherry', 'Manzanilla', 'Bitter sec', 'Cordial de citron peu sucré'],
-    acids: ['Verjus', 'Cordial de citron peu sucré', 'Jus de citron jaune'],
+    acids: ['Cordial de citron peu sucré', 'Jus de citron jaune'],
     sweeteners: ['Solution saline 10 %', 'Vermouth dry', 'Sirop très léger'],
-    mockBases: ['Thé blanc', 'Verjus', 'Eau de concombre', 'Thé vert', 'Infusion de romarin'],
-    mockAccents: ['Verjus', 'Cordial de citron sec', 'Tonic sec', 'Infusion de gentiane', 'Shrub peu sucré'],
+    mockBases: ['Thé blanc', 'Eau de concombre', 'Thé vert', 'Infusion de romarin'],
+    mockAccents: ['Cordial de citron sec', 'Tonic sec', 'Infusion de gentiane', 'Shrub peu sucré'],
     mockSweeteners: ['Solution saline 10 %', 'Cordial sec', 'Sirop très léger'],
     garnish: ['Twist de citron', 'Olive verte', 'Zeste de pamplemousse'],
     glass: ['Nick & Nora', 'Coupe', 'Highball'],
@@ -141,9 +142,9 @@ const profileSpecs: Record<string, ProfileSpec> = {
   frais: {
     spirits: ['Gin', 'Vodka', 'Rhum blanc', 'Tequila blanco', 'Pisco'],
     accents: ['Concombre frais', 'Menthe fraîche', 'Liqueur de sureau', 'Cordial de concombre', 'Aloe vera alimentaire'],
-    acids: ['Jus de citron vert', 'Jus de citron jaune', 'Verjus'],
+    acids: ['Jus de citron vert', 'Jus de citron jaune'],
     sweeteners: ['Sirop léger de menthe', 'Sirop de concombre', 'Sirop simple'],
-    mockBases: ['Eau de concombre', 'Thé vert froid', 'Eau de coco', 'Infusion de menthe', 'Verjus allongé'],
+    mockBases: ['Eau de concombre', 'Thé vert froid', 'Eau de coco', 'Infusion de menthe'],
     mockAccents: ['Concombre frais', 'Menthe fraîche', 'Aloe vera alimentaire', 'Cordial de concombre', 'Basilic frais'],
     mockSweeteners: ['Sirop léger de menthe', 'Sirop de concombre', 'Sirop simple'],
     garnish: ['Concombre et menthe', 'Feuille de menthe', 'Zeste de citron vert'],
@@ -151,6 +152,7 @@ const profileSpecs: Record<string, ProfileSpec> = {
     notes: 'Fraîcheur immédiate, dilution maîtrisée et aromatique légère.',
   },
 }
+
 const normalize = (value: string): string =>
   value
     .toLocaleLowerCase('fr')
@@ -160,6 +162,23 @@ const normalize = (value: string): string =>
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+
+const isVerjus = (value: string): boolean =>
+  normalize(value).includes('verjus')
+
+function pick<T>(items: T[], index: number): T {
+  return items[((index % items.length) + items.length) % items.length]
+}
+
+function pickIngredient(items: string[], index: number): string {
+  const available = items.filter(item => !isVerjus(item))
+
+  if (available.length === 0) {
+    throw new Error('Aucun ingrédient disponible après exclusion du verjus.')
+  }
+
+  return pick(available, index)
+}
 
 const cocktailMethods = [
   [
@@ -232,9 +251,6 @@ const names = [
   'Empreinte',
 ]
 
-function pick<T>(items: T[], index: number): T {
-  return items[((index % items.length) + items.length) % items.length]
-}
 
 function amountFor(
   index: number,
@@ -264,6 +280,78 @@ function getSafeSeed(seed: number): number {
     : Date.now()
 }
 
+function hasVermouth(ingredients: Recipe['ingredients']): boolean {
+  return ingredients.some(item =>
+    normalize(item.name).includes('vermouth')
+  )
+}
+
+function getRecipeMethod(
+  ingredients: Recipe['ingredients'],
+  type: DrinkType
+): string[] {
+  const hasSparkling = ingredients.some(item =>
+    normalize(item.name).includes('eau petillante')
+  )
+
+  if (type === 'mocktail') {
+    return hasSparkling
+      ? mocktailMethods[3]
+      : mocktailMethods[0]
+  }
+
+  // Priorité au remuage si un vermouth est présent.
+  if (hasVermouth(ingredients)) {
+    return cocktailMethods[1]
+  }
+
+  if (hasSparkling) {
+    return cocktailMethods[3]
+  }
+
+  const hasFreshElements = ingredients.some(item => {
+    const value = normalize(item.name)
+
+    return (
+      value.includes('basilic') ||
+      value.includes('menthe') ||
+      value.includes('gingembre frais') ||
+      value.includes('concombre frais')
+    )
+  })
+
+  if (hasFreshElements) {
+    return cocktailMethods[2]
+  }
+
+  return cocktailMethods[0]
+}
+
+function getRecipeStructureDescription(
+  ingredients: Recipe['ingredients'],
+  type: DrinkType
+): string {
+  if (type === 'mocktail') {
+    return ingredients.some(item =>
+      normalize(item.name).includes('eau petillante')
+    )
+      ? 'Structure allongée'
+      : 'Structure assemblée'
+  }
+
+  if (hasVermouth(ingredients)) {
+    return 'Structure remuée'
+  }
+
+  if (ingredients.some(item =>
+    normalize(item.name).includes('eau petillante')
+  )) {
+    return 'Structure allongée'
+  }
+
+  return 'Structure shakée'
+}
+
 export function generateRecipes(
   type: DrinkType | 'surprise',
   profile: string,
@@ -281,6 +369,7 @@ export function generateRecipes(
     .split(/[,;\n]+/)
     .map(value => value.trim())
     .filter(Boolean)
+    .filter(value => !isVerjus(value))
 
   const safeSeed = getSafeSeed(seed)
 
@@ -288,21 +377,21 @@ export function generateRecipes(
     const variant = (safeSeed + i) % 5
 
     const spirit = actualType === 'cocktail'
-      ? pick(spec.spirits, variant)
-      : pick(spec.mockBases, variant)
+      ? pickIngredient(spec.spirits, variant)
+      : pickIngredient(spec.mockBases, variant)
 
     const accent = actualType === 'cocktail'
-      ? pick(spec.accents, variant)
-      : pick(spec.mockAccents, variant)
+      ? pickIngredient(spec.accents, variant)
+      : pickIngredient(spec.mockAccents, variant)
 
-    const acid = pick(
+    const acid = pickIngredient(
       spec.acids,
       (variant + 1) % spec.acids.length
     )
 
     const sweet = actualType === 'cocktail'
-      ? pick(spec.sweeteners, (variant + 2) % spec.sweeteners.length)
-      : pick(spec.mockSweeteners, variant)
+      ? pickIngredient(spec.sweeteners, (variant + 2) % spec.sweeteners.length)
+      : pickIngredient(spec.mockSweeteners, variant)
 
     const sparkling = variant === 3
 
@@ -355,23 +444,10 @@ export function generateRecipes(
         amount: '30 ml (optionnel)',
       })
     }
-    
-    const hasVermouth = ingredients.some(item =>
-      normalize(item.name).includes('vermouth')
-    )
 
-    const method = actualType === 'mocktail'
-      ? sparkling
-        ? mocktailMethods[3]
-        : mocktailMethods[0]
-      : sparkling
-        ? cocktailMethods[3]
-        : hasVermouth
-          ? cocktailMethods[1]
-          : cocktailMethods[0]
+    const method = getRecipeMethod(ingredients, actualType)
 
     const glass = pick(spec.glass, variant)
-    
 
     const garnish = pick(
       spec.garnish,
@@ -379,6 +455,11 @@ export function generateRecipes(
     )
 
     const recipeName = names[(safeSeed + i * 3) % names.length]
+
+    const structure = getRecipeStructureDescription(
+      ingredients,
+      actualType
+    )
 
     return {
       id: `lab-${safeSeed}-${i}-${key}-${actualType}`,
@@ -399,11 +480,12 @@ export function generateRecipes(
       method: [...method],
       glass,
       garnish,
-      notes: `Profil ${profile || 'agrume'} : ${spec.notes} Structure ${sparkling ? 'shakée puis allongée' : 'shakée'} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai. Prototype de création, à valider avant service.`,
+      notes: `Profil ${profile || 'agrume'} : ${spec.notes} ${structure} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai. Prototype de création, à valider avant service.`,
       original: true,
     } satisfies Recipe
   })
 }
+
 const profileAromas: Record<string, string[]> = {
   agrume: ['citrus', 'fresh'],
   fruite: ['fruity', 'citrus'],
@@ -438,6 +520,9 @@ function isEligibleProduct(
     item.product.category ?? '',
   ].join(' '))
 
+  // Exclusion absolue du verjus.
+  if (productText.includes('verjus')) return false
+
   if (role === 'base' && type === 'cocktail') {
     return (
       item.family === 'spirit' &&
@@ -465,7 +550,6 @@ function isEligibleProduct(
       'citron',
       'lime',
       'yuzu',
-      'verjus',
       'pamplemousse',
       'vinaigre',
     ]
@@ -491,9 +575,7 @@ function isEligibleProduct(
  * Cherche un ingrédient du catalogue correspondant au produit.
  * Les références sont également testées pour les produits de marque.
  */
-function findCatalogIngredient(
-  item: ClassifiedProduct
-) {
+function findCatalogIngredient(item: ClassifiedProduct) {
   return (
     findIngredient(item.product.name) ??
     (item.product.reference
@@ -609,6 +691,7 @@ function selectAromaticProduct(
 
   return selected
 }
+
 export function generateRecipesFromInventory(
   type: DrinkType | 'surprise',
   profile: string,
@@ -622,7 +705,18 @@ export function generateRecipesFromInventory(
   const key = normalize(profile)
   const safeSeed = getSafeSeed(seed)
 
-  const classified = classifyInventory(inventory)
+  // Le verjus est exclu avant même la classification.
+  const safeInventory = inventory.filter(item => {
+    const productText = normalize([
+      item.name,
+      item.reference ?? '',
+      item.category ?? '',
+    ].join(' '))
+
+    return !productText.includes('verjus')
+  })
+
+  const classified = classifyInventory(safeInventory)
 
   const recipes = generateRecipes(
     actualType,
@@ -690,14 +784,36 @@ export function generateRecipesFromInventory(
       }
     )
 
+    // Sécurité supplémentaire : aucun verjus ne doit subsister.
+    const safeIngredients = ingredients.filter(
+      item => !isVerjus(item.name)
+    )
+
+    // Recalcul après remplacement par les produits du stock.
+    const method = getRecipeMethod(
+      safeIngredients,
+      actualType
+    )
+
+    const structure = getRecipeStructureDescription(
+      safeIngredients,
+      actualType
+    )
+
+    const notes = recipe.notes.replace(
+      /Structure [^;]+;/,
+      `${structure} ;`
+    )
+
     return {
       ...recipe,
       id: `stock-${safeSeed}-${recipeIndex}-${actualType}`,
       category: actualType === 'mocktail'
         ? 'Création sans alcool · inventaire'
         : 'Création avec inventaire',
-      ingredients,
-      notes: `${recipe.notes} Sélection des produits selon leur rôle, leur profil aromatique et leur compatibilité avec la base lorsque celle-ci est reconnue dans le catalogue. Les ingrédients absents sont signalés « À prévoir ». Les dosages et équilibres restent à valider avant service.`,
+      ingredients: safeIngredients,
+      method: [...method],
+      notes: `${notes} Sélection des produits selon leur rôle, leur profil aromatique et leur compatibilité avec la base lorsque celle-ci est reconnue dans le catalogue. Les ingrédients absents sont signalés « À prévoir ». Les dosages et équilibres restent à valider avant service.`,
     }
   })
 }
