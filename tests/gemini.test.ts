@@ -100,6 +100,21 @@ describe("Gemini API - Tests de la fonction", () => {
     mockGenerateContent.mockResolvedValue({
       text: "Voici un cocktail équilibré.",
     });
+        it("nettoie les espaces avant d'envoyer le message à Gemini", async () => {
+    mockGenerateContent.mockResolvedValue({
+      text: "Un cocktail à la fraise.",
+    });
+
+    await sendRequest("POST", {
+      message: "   Bonjour Gemini   ",
+    });
+
+    expect(mockGenerateContent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contents: "Bonjour Gemini",
+      })
+    );
+  });
 
     const response = await sendRequest("POST", {
       message: "Propose-moi un cocktail à la fraise.",
