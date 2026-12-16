@@ -117,7 +117,7 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'anis', name: 'Anis', synonyms: ['anis vert'], intensity: 4, tags: ['anise', 'frais', 'reglisse'] },
     ],
   },
-    {
+  {
     id: 'boises',
     name: 'Boisés et résineux',
     description: 'Notes de bois, résine, sous-bois, fumée et vieillissement.',
@@ -194,7 +194,6 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
     ],
   },
 ]
-
 const allAromaMatches: AromaMatch[] = aromaFamilies.flatMap(family =>
   family.descriptors.map(descriptor => ({
     family: family.id,
@@ -205,25 +204,37 @@ const allAromaMatches: AromaMatch[] = aromaFamilies.flatMap(family =>
 )
 
 const aromaById = new Map(
-  allAromaMatches.map(match => [match.descriptor.id, match])
+  allAromaMatches.map(match => [
+    match.descriptor.id,
+    match,
+  ])
 )
 
 function normalizeAromaText(value: string): string {
   return normalizeIngredientName(value.trim())
 }
 
-function getDescriptorTerms(descriptor: AromaDescriptor): string[] {
+function getDescriptorTerms(
+  descriptor: AromaDescriptor
+): string[] {
   return [
     descriptor.name,
     ...descriptor.synonyms,
-  ].map(normalizeAromaText).filter(Boolean)
+  ]
+    .map(normalizeAromaText)
+    .filter(Boolean)
 }
 
-function getNormalizedTags(descriptor: AromaDescriptor): Set<string> {
+function getNormalizedTags(
+  descriptor: AromaDescriptor
+): Set<string> {
   return new Set(
-    descriptor.tags.map(normalizeAromaText).filter(Boolean)
+    descriptor.tags
+      .map(normalizeAromaText)
+      .filter(Boolean)
   )
 }
+
 function createMatch(
   family: AromaFamilyDefinition,
   descriptor: AromaDescriptor,
@@ -238,7 +249,8 @@ function createMatch(
 }
 
 /**
- * Recherche une correspondance exacte dans les noms et synonymes.
+ * Recherche une correspondance exacte dans les noms
+ * et les synonymes.
  */
 export function findAroma(query: string): AromaMatch[] {
   const normalizedQuery = normalizeAromaText(query)
@@ -250,13 +262,16 @@ export function findAroma(query: string): AromaMatch[] {
       .filter(descriptor =>
         getDescriptorTerms(descriptor).includes(normalizedQuery)
       )
-      .map(descriptor => createMatch(family, descriptor, 1))
+      .map(descriptor =>
+        createMatch(family, descriptor, 1)
+      )
   )
 }
 
 /**
- * Calcule la proximité entre une recherche et un terme.
- * Les correspondances partielles sont volontairement moins valorisées.
+ * Calcule une proximité entre deux textes.
+ * Les termes courts et les correspondances partielles
+ * sont fortement pénalisés.
  */
 function calculateSearchConfidence(
   query: string,
@@ -264,7 +279,9 @@ function calculateSearchConfidence(
 ): number {
   const normalizedQuery = normalizeAromaText(query)
 
-  if (!normalizedQuery) return 0
+  if (!normalizedQuery || normalizedQuery.length < 3) {
+    return 0
+  }
 
   const normalizedTerms = terms
     .map(normalizeAromaText)
@@ -274,19 +291,26 @@ function calculateSearchConfidence(
     return 1
   }
 
-  // Évite les correspondances accidentelles sur des mots très courts.
-  if (normalizedQuery.length < 3) {
-    return 0
-  }
-
   let bestScore = 0
 
   for (const term of normalizedTerms) {
+    if (term.length < 3) continue
+
+    // Une expression complète contenue dans une autre
+    // est utile, mais ne vaut pas une correspondance exacte.
     if (
       term.includes(normalizedQuery) ||
       normalizedQuery.includes(term)
     ) {
-      bestScore = Math.max(bestScore, 0.82)
+      const lengthRatio =
+        Math.min(term.length, normalizedQuery.length) /
+        Math.max(term.length, normalizedQuery.length)
+
+      bestScore = Math.max(
+        bestScore,
+        0.65 + lengthRatio * 0.2
+      )
+
       continue
     }
 
@@ -298,21 +322,36 @@ function calculateSearchConfidence(
       .split(/\s+/)
       .filter(word => word.length >= 3)
 
-    if (queryWords.length === 0 || termWords.length === 0) {
+    if (
+      queryWords.length === 0 ||
+      termWords.length === 0
+    ) {
       continue
     }
 
-    const matchingWords = queryWords.filter(word =>
+    const matchedWords = queryWords.filter(word =>
       termWords.some(termWord =>
         termWord === word ||
-        termWord.startsWith(word) ||
-        word.startsWith(termWord)
+        (
+          Math.min(termWord.length, word.length) >= 4 &&
+          (
+            termWord.startsWith(word) ||
+            word.startsWith(termWord)
+          )
+        )
       )
     )
 
-    const coverage = matchingWords.length / queryWords.length
+    const coverage = matchedWords.length / queryWords.length
 
-    bestScore = Math.max(bestScore, coverage * 0.75)
+    if (coverage === 1) {
+      bestScore = Math.max(bestScore, 0.78)
+    } else {
+      bestScore = Math.max(
+        bestScore,
+        coverage * 0.65
+      )
+    }
   }
 
   return bestScore
@@ -320,39 +359,38 @@ function calculateSearchConfidence(
 
 /**
  * Recherche les arômes par nom, synonyme ou tag.
- * Une recherche vide renvoie un tableau vide.
  */
 export function searchAromas(query: string): AromaMatch[] {
   const normalizedQuery = normalizeAromaText(query)
 
   if (!normalizedQuery) return []
 
+  const exactMatches = findAroma(normalizedQuery)
+
+  if (exactMatches.length > 0) {
+    return exactMatches
+  }
+
   const results: AromaMatch[] = []
 
   for (const family of aromaFamilies) {
     for (const descriptor of family.descriptors) {
-      const nameAndSynonyms = getDescriptorTerms(descriptor)
-
-      const normalizedTags = descriptor.tags
-        .map(normalizeAromaText)
-        .filter(Boolean)
-
       const nameConfidence = calculateSearchConfidence(
         normalizedQuery,
-        nameAndSynonyms
+        getDescriptorTerms(descriptor)
       )
 
       const tagConfidence = calculateSearchConfidence(
         normalizedQuery,
-        normalizedTags
-      ) * 0.85
+        descriptor.tags
+      ) * 0.75
 
       const confidence = Math.max(
         nameConfidence,
         tagConfidence
       )
 
-      if (confidence >= 0.55) {
+      if (confidence >= 0.65) {
         results.push(
           createMatch(family, descriptor, confidence)
         )
@@ -365,13 +403,15 @@ export function searchAromas(query: string): AromaMatch[] {
       return b.confidence - a.confidence
     }
 
-    return a.descriptor.name.localeCompare(b.descriptor.name)
+    return a.descriptor.name.localeCompare(
+      b.descriptor.name
+    )
   })
 }
 
 /**
- * Retrouve un arôme connu ou conserve une clé normalisée
- * lorsqu'aucune correspondance fiable n'existe.
+ * Retrouve un arôme connu.
+ * Les correspondances approximatives doivent être fiables.
  */
 function resolveAroma(value: string): AromaMatch | null {
   const exactMatch = findAroma(value)[0]
@@ -385,24 +425,24 @@ function resolveAroma(value: string): AromaMatch | null {
 }
 
 /**
- * Calcule une proximité entre deux descripteurs.
- *
- * Même arôme : correspondance forte.
- * Même famille : proximité modérée.
- * Tags communs : proximité complémentaire.
+ * Compare deux descripteurs aromatiques.
  */
 function calculateAromaSimilarity(
   aromaA: AromaMatch,
   aromaB: AromaMatch
 ): number {
-  if (aromaA.descriptor.id === aromaB.descriptor.id) {
+  if (
+    aromaA.descriptor.id === aromaB.descriptor.id
+  ) {
     return 1
   }
 
   const tagsA = getNormalizedTags(aromaA.descriptor)
   const tagsB = getNormalizedTags(aromaB.descriptor)
 
-  const sharedTags = [...tagsA].filter(tag => tagsB.has(tag))
+  const sharedTags = [...tagsA].filter(tag =>
+    tagsB.has(tag)
+  )
 
   const unionSize = new Set([
     ...tagsA,
@@ -413,13 +453,15 @@ function calculateAromaSimilarity(
     ? sharedTags.length / unionSize
     : 0
 
-  const familyBonus = aromaA.family === aromaB.family
-    ? 0.3
-    : 0
+  const familyBonus =
+    aromaA.family === aromaB.family ? 0.25 : 0
 
-  const tagScore = tagSimilarity * 0.45
+  const tagScore = tagSimilarity * 0.5
 
-  return Math.min(0.85, familyBonus + tagScore)
+  return Math.min(
+    0.85,
+    familyBonus + tagScore
+  )
 }
 type ResolvedAroma = {
   key: string
@@ -427,8 +469,11 @@ type ResolvedAroma = {
   match: AromaMatch | null
 }
 
-function resolveComparisonItem(value: string): ResolvedAroma {
-  const match = resolveAroma(value)
+function resolveComparisonItem(
+  value: string
+): ResolvedAroma {
+  const normalized = normalizeAromaText(value)
+  const match = resolveAroma(normalized)
 
   if (match) {
     return {
@@ -439,7 +484,7 @@ function resolveComparisonItem(value: string): ResolvedAroma {
   }
 
   return {
-    key: normalizeAromaText(value),
+    key: normalized,
     label: value.trim(),
     match: null,
   }
@@ -467,7 +512,7 @@ export function compareAromaProfiles(
     .map(resolveComparisonItem)
     .filter(item => item.key)
 
-  // Évite qu'un même arôme soit compté plusieurs fois.
+  // Déduplication pour éviter de surpondérer un arôme répété.
   const uniqueA = Array.from(
     new Map(a.map(item => [item.key, item])).values()
   )
@@ -476,14 +521,31 @@ export function compareAromaProfiles(
     new Map(b.map(item => [item.key, item])).values()
   )
 
+  if (uniqueA.length === 0 || uniqueB.length === 0) {
+    return {
+      shared: [],
+      uniqueToA: uniqueA.map(item => item.label),
+      uniqueToB: uniqueB.map(item => item.label),
+      similarity: 0,
+    }
+  }
+
   const possiblePairs: Array<{
     indexA: number
     indexB: number
     score: number
   }> = []
 
-  for (let indexA = 0; indexA < uniqueA.length; indexA++) {
-    for (let indexB = 0; indexB < uniqueB.length; indexB++) {
+  for (
+    let indexA = 0;
+    indexA < uniqueA.length;
+    indexA++
+  ) {
+    for (
+      let indexB = 0;
+      indexB < uniqueB.length;
+      indexB++
+    ) {
       const itemA = uniqueA[indexA]
       const itemB = uniqueB[indexB]
 
@@ -498,6 +560,7 @@ export function compareAromaProfiles(
         )
       }
 
+      // On ignore les rapprochements trop faibles.
       if (score >= 0.45) {
         possiblePairs.push({
           indexA,
@@ -508,8 +571,7 @@ export function compareAromaProfiles(
     }
   }
 
-  // On privilégie les meilleures associations sans réutiliser
-  // plusieurs fois le même arôme dans une correspondance.
+  // Les meilleures correspondances sont traitées en premier.
   possiblePairs.sort((a, b) => b.score - a.score)
 
   const matchedA = new Set<number>()
@@ -535,7 +597,9 @@ export function compareAromaProfiles(
     if (itemA.key === itemB.key) {
       shared.push(itemA.label)
     } else {
-      shared.push(`${itemA.label} ↔ ${itemB.label}`)
+      shared.push(
+        `${itemA.label} ↔ ${itemB.label}`
+      )
     }
 
     totalSimilarity += pair.score
@@ -549,26 +613,31 @@ export function compareAromaProfiles(
     .filter((_, index) => !matchedB.has(index))
     .map(item => item.label)
 
-  const totalItems = uniqueA.length + uniqueB.length
-
-  const denominator = totalItems - totalSimilarity
+  // Similarité de type Dice :
+  // une correspondance parfaite entre deux profils
+  // identiques donne 100 %.
+  const denominator = uniqueA.length + uniqueB.length
 
   const similarity = denominator > 0
-    ? Math.round((totalSimilarity / denominator) * 100)
+    ? Math.round(
+        (2 * totalSimilarity / denominator) * 100
+      )
     : 0
 
   return {
     shared,
     uniqueToA,
     uniqueToB,
-    similarity: Math.max(0, Math.min(100, similarity)),
+    similarity: Math.max(
+      0,
+      Math.min(100, similarity)
+    ),
   }
 }
 
 /**
- * Identifie les arômes présents dans une liste de descripteurs.
- * Les correspondances approximatives sont volontairement
- * filtrées pour limiter les faux positifs.
+ * Identifie les arômes présents dans une liste
+ * de descripteurs.
  */
 export function identifyIngredientAromas(
   aromas: string[]
@@ -584,7 +653,19 @@ export function identifyIngredientAromas(
 
     if (exactMatches.length > 0) {
       for (const match of exactMatches) {
-        results.set(match.descriptor.id, match)
+        const existing = results.get(
+          match.descriptor.id
+        )
+
+        if (
+          !existing ||
+          match.confidence > existing.confidence
+        ) {
+          results.set(
+            match.descriptor.id,
+            match
+          )
+        }
       }
 
       continue
@@ -594,13 +675,18 @@ export function identifyIngredientAromas(
       .filter(match => match.confidence >= 0.9)
 
     for (const match of approximateMatches) {
-      const existing = results.get(match.descriptor.id)
+      const existing = results.get(
+        match.descriptor.id
+      )
 
       if (
         !existing ||
         match.confidence > existing.confidence
       ) {
-        results.set(match.descriptor.id, match)
+        results.set(
+          match.descriptor.id,
+          match
+        )
       }
     }
   }
@@ -610,6 +696,8 @@ export function identifyIngredientAromas(
       return b.confidence - a.confidence
     }
 
-    return a.descriptor.name.localeCompare(b.descriptor.name)
+    return a.descriptor.name.localeCompare(
+      b.descriptor.name
+    )
   })
 }
