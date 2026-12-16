@@ -84,6 +84,11 @@ describe("Gemini API - Tests de la fonction", () => {
     const response = await sendRequest("POST", {
       message: 12345,
     });
+          it("refuse une requête sans propriété message", async () => {
+    const response = await sendRequest("POST", {});
+
+    expect(response.status).toBe(400);
+  });
 
     expect(response.status).toBe(400);
   });
