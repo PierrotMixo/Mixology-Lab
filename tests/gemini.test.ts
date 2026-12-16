@@ -74,6 +74,13 @@ describe("Gemini API - Tests de la fonction", () => {
     const response = await sendRequest("POST", {
       message: "   ",
     });
+      it("refuse un message composé uniquement d'espaces Unicode", async () => {
+    const response = await sendRequest("POST", {
+      message: " \t\n\u00A0\u2003 ",
+    });
+
+    expect(response.status).toBe(400);
+  });
 
     expect(response.status).toBe(400);
   });
