@@ -50,7 +50,7 @@ export default async (req: Request) => {
 
   if (
     typeof body.message !== "string" ||
-    !body.message.trim() ||
+    !body.message.trim().replace(/\s/g, "")
     body.message.length > 4000
   ) {
     return Response.json(
