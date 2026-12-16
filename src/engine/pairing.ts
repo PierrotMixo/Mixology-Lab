@@ -12,10 +12,16 @@ export type PairingType =
   | 'contrast'
   | 'shared_aromas'
 
+export type PairingConfidence =
+  | 'low'
+  | 'moderate'
+  | 'high'
+
 export type PairingResult = {
   ingredientA: string
   ingredientB: string
   score: number
+  confidence: PairingConfidence
   type: PairingType[]
   sharedAromas: string[]
   sharedTags: string[]
@@ -64,7 +70,9 @@ function getSharedTags(
 }
 
 /**
- * Analyse la complémentarité des profils gustatifs.
+ * Évalue la complémentarité entre les goûts.
+ * Une différence n'est intéressante que si elle
+ * crée un équilibre potentiel.
  */
 function getTasteComplementarity(
   ingredientA: Ingredient,
@@ -75,17 +83,20 @@ function getTasteComplementarity(
 
   let score = 0
 
-  // L'acidité équilibre la douceur.
-  if (a.acidity >= 3 && b.sweetness >= 3) score += 12
-  if (b.acidity >= 3 && a.sweetness >= 3) score += 12
+  if (a.acidity >= 3 && b.sweetness >= 2) {
+    score += 12
+  }
 
-  // L'amertume peut être équilibrée par le sucre.
-  if (a.bitterness >= 3 && b.sweetness >= 2) score += 8
-  if (b.bitterness >= 3 && a.sweetness >= 2) score += 8
+  if (b.acidity >= 3 && a.sweetness >= 2) {
+    score += 12
+  }
 
-  // Une différence de corps peut apporter du relief.
-  if (Math.abs(a.body - b.body) >= 2) {
-    score += 5
+  if (a.bitterness >= 3 && b.sweetness >= 2) {
+    score += 8
+  }
+
+  if (b.bitterness >= 3 && a.sweetness >= 2) {
+    score += 8
   }
 
   const intensityDifference = Math.abs(
@@ -102,7 +113,9 @@ function getTasteComplementarity(
 }
 
 /**
- * Analyse les contrastes gustatifs.
+ * Évalue les contrastes gustatifs utiles.
+ * Les écarts seuls ne suffisent pas : ils doivent
+ * correspondre à une opposition identifiable.
  */
 function getContrastScore(
   ingredientA: Ingredient,
@@ -113,15 +126,26 @@ function getContrastScore(
 
   let score = 0
 
-  if (Math.abs(a.acidity - b.sweetness) >= 2) {
+  if (a.acidity >= 3 && b.sweetness >= 2) {
     score += 4
   }
 
-  if (Math.abs(a.bitterness - b.sweetness) >= 2) {
+  if (b.acidity >= 3 && a.sweetness >= 2) {
     score += 4
   }
 
-  if (Math.abs(a.body - b.body) >= 2) {
+  if (a.bitterness >= 3 && b.sweetness >= 2) {
+    score += 4
+  }
+
+  if (b.bitterness >= 3 && a.sweetness >= 2) {
+    score += 4
+  }
+
+  if (
+    Math.abs(a.body - b.body) >= 2 &&
+    Math.abs(a.intensity - b.intensity) <= 2
+  ) {
     score += 3
   }
 
@@ -129,8 +153,7 @@ function getContrastScore(
 }
 
 /**
- * Transforme une comparaison aromatique en informations
- * exploitables par le moteur de pairing.
+ * Compare les profils aromatiques.
  */
 function getAromaAnalysis(
   ingredientA: Ingredient,
@@ -143,8 +166,31 @@ function getAromaAnalysis(
 
   return {
     sharedAromas: comparison.shared,
-    similarity: comparison.similarity,
+    similarity: clamp(comparison.similarity),
   }
+}
+
+/**
+ * Détermine la confiance à partir des signaux
+ * indépendants disponibles.
+ */
+function getConfidence(
+  aromaSimilarity: number,
+  sharedTagsCount: number,
+  tasteScore: number,
+  contrastScore: number
+): PairingConfidence {
+  let evidence = 0
+
+  if (aromaSimilarity >= 35) evidence += 1
+  if (sharedTagsCount >= 2) evidence += 1
+  if (tasteScore >= 12) evidence += 1
+  if (contrastScore >= 8) evidence += 1
+
+  if (evidence >= 3) return 'high'
+  if (evidence >= 2) return 'moderate'
+
+  return 'low'
 }
 /**
  * Compare deux ingrédients et calcule leur compatibilité.
@@ -176,9 +222,8 @@ export function compareIngredients(
   )
 
   const complementarity = tasteScore >= 12
-  const contrast = contrastScore >= 7
-
-  const hasAromaAffinity = aromaAnalysis.similarity >= 20
+  const contrast = contrastScore >= 8
+  const hasAromaAffinity = aromaAnalysis.similarity >= 25
 
   const type: PairingType[] = []
 
@@ -195,17 +240,29 @@ export function compareIngredients(
   }
 
   const aromaScore = Math.round(
-    aromaAnalysis.similarity * 0.25
+    aromaAnalysis.similarity * 0.3
+  )
+
+  const tagScore = Math.min(
+    sharedTags.length * 4,
+    12
   )
 
   const score = clamp(
     Math.round(
-      25 +
+      15 +
       aromaScore +
-      sharedTags.length * 5 +
+      tagScore +
       tasteScore +
       contrastScore
     )
+  )
+
+  const confidence = getConfidence(
+    aromaAnalysis.similarity,
+    sharedTags.length,
+    tasteScore,
+    contrastScore
   )
 
   const explanationParts: string[] = []
@@ -236,14 +293,23 @@ export function compareIngredients(
 
   if (explanationParts.length === 0) {
     explanationParts.push(
-      'Aucune affinité forte identifiée dans la base actuelle. Une dégustation permettra de valider cette association.'
+      'Peu de signaux d’affinité ont été identifiés dans la base actuelle. Une dégustation permettra de valider cette association.'
     )
   }
+
+  const confidenceText: Record<PairingConfidence, string> = {
+    low: 'Confiance limitée : peu de critères concordants.',
+    moderate: 'Confiance modérée : plusieurs critères concordent.',
+    high: 'Confiance élevée : plusieurs signaux indépendants concordent.',
+  }
+
+  explanationParts.push(confidenceText[confidence])
 
   return {
     ingredientA: ingredientA.name,
     ingredientB: ingredientB.name,
     score,
+    confidence,
     type,
     sharedAromas,
     sharedTags,
@@ -262,12 +328,14 @@ export function suggestPairings(
 ): PairingSuggestion[] {
   const source = findIngredient(ingredientName)
 
-  if (!source || limit <= 0) {
+  if (!source || !Number.isFinite(limit) || limit <= 0) {
     return []
   }
 
   return candidates
-    .filter(candidate => candidate.id !== source.id)
+    .filter(candidate =>
+      candidate.id !== source.id
+    )
     .map(candidate => {
       const comparison = compareIngredients(
         source,
@@ -284,7 +352,7 @@ export function suggestPairings(
 
       if (comparison.sharedTags.length > 0) {
         reasons.push(
-          `Affinités gustatives : ${comparison.sharedTags.join(', ')}`
+          `Affinités communes : ${comparison.sharedTags.join(', ')}`
         )
       }
 
