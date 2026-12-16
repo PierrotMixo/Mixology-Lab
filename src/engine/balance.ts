@@ -1,4 +1,3 @@
-
 import type { Ingredient } from './ingredients'
 
 export type BalanceProfile = {
@@ -9,6 +8,14 @@ export type BalanceProfile = {
   intensity: number
 }
 
+export type CocktailStyle =
+  | 'general'
+  | 'sour'
+  | 'spirit-forward'
+  | 'highball'
+  | 'tropical'
+  | 'bitter'
+
 export type BalanceAnalysis = {
   score: number
   profile: BalanceProfile
@@ -17,7 +24,17 @@ export type BalanceAnalysis = {
   suggestions: string[]
 }
 
-const clamp = (value: number, min = 0, max = 5): number => {
+type BalanceTarget = {
+  profile: BalanceProfile
+  weights: BalanceProfile
+  tolerance: number
+}
+
+const clamp = (
+  value: number,
+  min = 0,
+  max = 5
+): number => {
   if (!Number.isFinite(value)) return min
   return Math.max(min, Math.min(max, value))
 }
@@ -31,29 +48,175 @@ const emptyProfile = (): BalanceProfile => ({
 })
 
 /**
+ * Objectifs sensoriels propres à chaque style.
+ *
+ * Ces valeurs sont des repères de travail sur une échelle
+ * de 0 à 5. Elles ne constituent pas des normes absolues.
+ */
+const BALANCE_TARGETS: Record<
+  CocktailStyle,
+  BalanceTarget
+> = {
+  general: {
+    profile: {
+      acidity: 2.5,
+      sweetness: 2.5,
+      bitterness: 1.5,
+      body: 2.5,
+      intensity: 3,
+    },
+    weights: {
+      acidity: 25,
+      sweetness: 25,
+      bitterness: 15,
+      body: 15,
+      intensity: 20,
+    },
+    tolerance: 0.75,
+  },
+
+  sour: {
+    profile: {
+      acidity: 3.8,
+      sweetness: 2.8,
+      bitterness: 0.8,
+      body: 2.8,
+      intensity: 3.5,
+    },
+    weights: {
+      acidity: 30,
+      sweetness: 25,
+      bitterness: 10,
+      body: 15,
+      intensity: 20,
+    },
+    tolerance: 0.8,
+  },
+
+  'spirit-forward': {
+    profile: {
+      acidity: 0.8,
+      sweetness: 1.8,
+      bitterness: 2.2,
+      body: 3.5,
+      intensity: 4.5,
+    },
+    weights: {
+      acidity: 10,
+      sweetness: 20,
+      bitterness: 15,
+      body: 20,
+      intensity: 35,
+    },
+    tolerance: 0.85,
+  },
+
+  highball: {
+    profile: {
+      acidity: 2.8,
+      sweetness: 1.8,
+      bitterness: 1.5,
+      body: 1.8,
+      intensity: 2.8,
+    },
+    weights: {
+      acidity: 25,
+      sweetness: 20,
+      bitterness: 15,
+      body: 15,
+      intensity: 25,
+    },
+    tolerance: 0.8,
+  },
+
+  tropical: {
+    profile: {
+      acidity: 3,
+      sweetness: 3.5,
+      bitterness: 0.8,
+      body: 3.5,
+      intensity: 3.5,
+    },
+    weights: {
+      acidity: 20,
+      sweetness: 25,
+      bitterness: 10,
+      body: 20,
+      intensity: 25,
+    },
+    tolerance: 0.9,
+  },
+
+  bitter: {
+    profile: {
+      acidity: 2,
+      sweetness: 2,
+      bitterness: 3.8,
+      body: 3,
+      intensity: 4,
+    },
+    weights: {
+      acidity: 15,
+      sweetness: 15,
+      bitterness: 30,
+      body: 15,
+      intensity: 25,
+    },
+    tolerance: 0.9,
+  },
+}
+
+const PROFILE_LABELS: Record<
+  keyof BalanceProfile,
+  string
+> = {
+  acidity: 'acidité',
+  sweetness: 'douceur',
+  bitterness: 'amertume',
+  body: 'corps et texture',
+  intensity: 'intensité aromatique',
+}
+
+/**
  * Calcule le profil sensoriel moyen des ingrédients.
- * Les quantités sont facultatives : sans elles, chaque ingrédient
- * possède le même poids dans le calcul.
+ *
+ * Les quantités sont facultatives : sans elles, chaque
+ * ingrédient possède le même poids dans le calcul.
+ *
+ * Les poids invalides ou négatifs sont ignorés.
  */
 export function calculateBalanceProfile(
   ingredients: Ingredient[],
   ingredientWeights?: number[]
 ): BalanceProfile {
-  if (ingredients.length === 0) return emptyProfile()
+  if (ingredients.length === 0) {
+    return emptyProfile()
+  }
 
   const weights = ingredients.map((_, index) => {
     const weight = ingredientWeights?.[index] ?? 1
-    return Number.isFinite(weight) && weight > 0 ? weight : 0
+
+    return Number.isFinite(weight) && weight > 0
+      ? weight
+      : 0
   })
 
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0)
+  const totalWeight = weights.reduce(
+    (sum, weight) => sum + weight,
+    0
+  )
 
-  if (totalWeight === 0) return emptyProfile()
+  if (totalWeight === 0) {
+    return emptyProfile()
+  }
 
-  const average = (key: keyof Ingredient['taste']): number => {
+  const average = (
+    key: keyof Ingredient['taste']
+  ): number => {
     const weightedTotal = ingredients.reduce(
       (sum, ingredient, index) =>
-        sum + clamp(ingredient.taste[key]) * weights[index],
+        sum +
+        clamp(ingredient.taste[key]) * weights[index],
       0
     )
 
@@ -70,158 +233,185 @@ export function calculateBalanceProfile(
 }
 
 /**
- * Évalue la proximité du profil avec un équilibre sensoriel général.
- * Le score est indicatif et ne remplace pas une dégustation.
+ * Récupère les objectifs correspondant au style demandé.
+ * Un style absent ou inconnu utilise le profil général.
+ */
+function getBalanceTarget(
+  style: CocktailStyle = 'general'
+): BalanceTarget {
+  return BALANCE_TARGETS[style] ??
+    BALANCE_TARGETS.general
+}
+
+/**
+ * Évalue la proximité du profil avec l'équilibre recherché.
+ *
+ * Le résultat est compris entre 0 et 100.
+ * Un score élevé indique une proximité avec le profil cible,
+ * pas une garantie de qualité gustative.
  */
 export function calculateBalanceScore(
-  profile: BalanceProfile
+  profile: BalanceProfile,
+  style: CocktailStyle = 'general'
 ): number {
-  const target: BalanceProfile = {
-    acidity: 2.5,
-    sweetness: 2.5,
-    bitterness: 1.5,
-    body: 2.5,
-    intensity: 3,
-  }
+  const target = getBalanceTarget(style)
 
-  const weights: BalanceProfile = {
-    acidity: 25,
-    sweetness: 25,
-    bitterness: 15,
-    body: 15,
-    intensity: 20,
-  }
-
-  const keys = Object.keys(target) as (keyof BalanceProfile)[]
+  const keys = Object.keys(
+    target.profile
+  ) as (keyof BalanceProfile)[]
 
   const penalty = keys.reduce((total, key) => {
     const difference = Math.abs(
-      clamp(profile[key]) - target[key]
+      clamp(profile[key]) - target.profile[key]
     )
 
-    return total + (difference / 5) * weights[key]
+    return total +
+      (difference / 5) * target.weights[key]
   }, 0)
 
-  return Math.round(clamp(100 - penalty, 0, 100))
+  return Math.round(
+    clamp(100 - penalty, 0, 100)
+  )
 }
-
+/**
+ * Compare le profil obtenu aux objectifs du style choisi.
+ *
+ * Les points forts et les faiblesses sont déterminés
+ * par l'écart avec le profil cible.
+ */
 export function analyzeBalance(
-  profile: BalanceProfile
+  profile: BalanceProfile,
+  style: CocktailStyle = 'general'
 ): Pick<BalanceAnalysis, 'strengths' | 'weaknesses'> {
+  const target = getBalanceTarget(style)
+
   const strengths: string[] = []
   const weaknesses: string[] = []
 
-  const acidity = clamp(profile.acidity)
-  const sweetness = clamp(profile.sweetness)
-  const bitterness = clamp(profile.bitterness)
-  const body = clamp(profile.body)
-  const intensity = clamp(profile.intensity)
+  const keys = Object.keys(
+    target.profile
+  ) as (keyof BalanceProfile)[]
 
-  if (acidity >= 3 && acidity <= 4) {
-    strengths.push('Belle présence acidulée')
-  } else if (acidity > 4) {
-    weaknesses.push('Acidité potentiellement trop dominante')
-  } else if (acidity < 1.5) {
-    weaknesses.push('Manque de fraîcheur et de tension')
+  for (const key of keys) {
+    const actual = clamp(profile[key])
+    const expected = target.profile[key]
+    const difference = Math.abs(actual - expected)
+
+    if (difference <= target.tolerance) {
+      strengths.push(
+        `${PROFILE_LABELS[key]} adaptée au style`
+      )
+      continue
+    }
+
+    if (difference >= target.tolerance * 2) {
+      const direction = actual > expected
+        ? 'trop élevée'
+        : 'trop faible'
+
+      weaknesses.push(
+        `${PROFILE_LABELS[key]} potentiellement ${direction}`
+      )
+    }
   }
 
-  if (sweetness >= 2 && sweetness <= 3.5) {
-    strengths.push('Sucre relativement bien dosé')
-  } else if (sweetness > 3.5) {
-    weaknesses.push('Risque de sucrosité excessive')
-  } else if (sweetness < 1) {
-    weaknesses.push('Faible rondeur sucrée')
+  return {
+    strengths,
+    weaknesses,
   }
-
-  if (bitterness >= 1 && bitterness <= 2.5) {
-    strengths.push('Amertume structurante')
-  } else if (bitterness > 3.5) {
-    weaknesses.push('Amertume potentiellement trop marquée')
-  }
-
-  if (body >= 2 && body <= 4) {
-    strengths.push('Corps et texture équilibrés')
-  } else if (body < 1.5) {
-    weaknesses.push('Manque de matière en bouche')
-  } else if (body > 4) {
-    weaknesses.push('Texture potentiellement trop lourde')
-  }
-
-  if (intensity >= 2.5 && intensity <= 4) {
-    strengths.push('Intensité aromatique intéressante')
-  } else if (intensity < 1.5) {
-    weaknesses.push('Intensité aromatique trop discrète')
-  } else if (intensity > 4.5) {
-    weaknesses.push('Intensité aromatique potentiellement excessive')
-  }
-
-  return { strengths, weaknesses }
 }
 
+/**
+ * Génère des pistes de correction en fonction
+ * de l'écart entre le profil réel et le profil cible.
+ */
 export function generateBalanceSuggestions(
-  profile: BalanceProfile
+  profile: BalanceProfile,
+  style: CocktailStyle = 'general'
 ): string[] {
+  const target = getBalanceTarget(style)
+
   const suggestions: string[] = []
 
-  const acidity = clamp(profile.acidity)
-  const sweetness = clamp(profile.sweetness)
-  const bitterness = clamp(profile.bitterness)
-  const body = clamp(profile.body)
-  const intensity = clamp(profile.intensity)
+  const keys = Object.keys(
+    target.profile
+  ) as (keyof BalanceProfile)[]
 
-  if (acidity > 4) {
-    suggestions.push(
-      'Réduire légèrement les ingrédients acides ou augmenter la rondeur sucrée.'
-    )
-  } else if (acidity < 1.5) {
-    suggestions.push(
-      'Ajouter une touche d’agrume pour apporter de la tension.'
-    )
-  }
+  for (const key of keys) {
+    const actual = clamp(profile[key])
+    const expected = target.profile[key]
+    const difference = actual - expected
 
-  if (sweetness > 3.5) {
-    suggestions.push(
-      'Réduire le sirop ou choisir un modificateur moins sucré.'
-    )
-  } else if (sweetness < 1) {
-    suggestions.push(
-      'Ajouter une petite quantité de sirop ou de liqueur pour arrondir le profil.'
-    )
-  }
+    if (Math.abs(difference) <= target.tolerance) {
+      continue
+    }
 
-  if (bitterness > 3.5) {
-    suggestions.push(
-      'Diminuer les bitters ou les ingrédients fortement amers.'
-    )
-  } else if (bitterness < 0.5) {
-    suggestions.push(
-      'Introduire une légère touche amère pour apporter de la profondeur.'
-    )
-  }
+    switch (key) {
+      case 'acidity':
+        if (difference > 0) {
+          suggestions.push(
+            'Réduire légèrement les ingrédients acides ou renforcer la rondeur pour mieux intégrer l’acidité.'
+          )
+        } else {
+          suggestions.push(
+            'Ajouter une touche d’acidité pour apporter davantage de tension et de fraîcheur.'
+          )
+        }
+        break
 
-  if (body < 1.5) {
-    suggestions.push(
-      'Apporter davantage de texture avec un ingrédient adapté : blanc d’œuf, aquafaba ou sirop.'
-    )
-  } else if (body > 4) {
-    suggestions.push(
-      'Alléger la texture en réduisant les ingrédients épais ou sirupeux.'
-    )
-  }
+      case 'sweetness':
+        if (difference > 0) {
+          suggestions.push(
+            'Réduire le sirop ou choisir un modificateur moins sucré.'
+          )
+        } else {
+          suggestions.push(
+            'Augmenter légèrement la douceur avec un sirop ou un modificateur adapté.'
+          )
+        }
+        break
 
-  if (intensity < 1.5) {
-    suggestions.push(
-      'Renforcer la signature aromatique avec un ingrédient plus expressif.'
-    )
-  } else if (intensity > 4.5) {
-    suggestions.push(
-      'Simplifier la composition pour laisser respirer les arômes principaux.'
-    )
+      case 'bitterness':
+        if (difference > 0) {
+          suggestions.push(
+            'Diminuer les bitters ou les ingrédients fortement amers.'
+          )
+        } else {
+          suggestions.push(
+            'Introduire une légère touche amère pour apporter davantage de profondeur.'
+          )
+        }
+        break
+
+      case 'body':
+        if (difference > 0) {
+          suggestions.push(
+            'Alléger la texture en réduisant les ingrédients épais ou sirupeux.'
+          )
+        } else {
+          suggestions.push(
+            'Apporter davantage de matière avec un ingrédient texturant adapté.'
+          )
+        }
+        break
+
+      case 'intensity':
+        if (difference > 0) {
+          suggestions.push(
+            'Simplifier la composition pour laisser respirer les arômes principaux.'
+          )
+        } else {
+          suggestions.push(
+            'Renforcer la signature aromatique avec un ingrédient plus expressif.'
+          )
+        }
+        break
+    }
   }
 
   if (suggestions.length === 0) {
     suggestions.push(
-      'Le profil sensoriel semble cohérent. Effectuer une dégustation pour confirmer l’équilibre.'
+      'Le profil sensoriel est proche de la cible. Une dégustation reste nécessaire pour confirmer l’équilibre.'
     )
   }
 
@@ -230,21 +420,34 @@ export function generateBalanceSuggestions(
 
 /**
  * Analyse complète d'une recette.
- * ingredientWeights est facultatif et doit suivre le même ordre
- * que le tableau ingredients.
+ *
+ * Le style est facultatif afin de conserver la compatibilité
+ * avec les anciens appels à cette fonction.
  */
 export function analyzeRecipeBalance(
   ingredients: Ingredient[],
-  ingredientWeights?: number[]
+  ingredientWeights?: number[],
+  style: CocktailStyle = 'general'
 ): BalanceAnalysis {
   const profile = calculateBalanceProfile(
     ingredients,
     ingredientWeights
   )
 
-  const score = calculateBalanceScore(profile)
-  const { strengths, weaknesses } = analyzeBalance(profile)
-  const suggestions = generateBalanceSuggestions(profile)
+  const score = calculateBalanceScore(
+    profile,
+    style
+  )
+
+  const {
+    strengths,
+    weaknesses,
+  } = analyzeBalance(profile, style)
+
+  const suggestions = generateBalanceSuggestions(
+    profile,
+    style
+  )
 
   return {
     score,
