@@ -36,16 +36,19 @@ describe("Gemini API - Tests de la fonction", () => {
     method: string,
     body?: unknown
   ): Promise<Response> {
-    const req = new Request("http://localhost/.netlify/functions/gemini", {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body:
-        body === undefined
-          ? undefined
-          : JSON.stringify(body),
-    });
+    const req = new Request(
+      "http://localhost/.netlify/functions/gemini",
+      {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body:
+          body === undefined
+            ? undefined
+            : JSON.stringify(body),
+      }
+    );
 
     return handler(req);
   }
@@ -57,13 +60,16 @@ describe("Gemini API - Tests de la fonction", () => {
   });
 
   it("refuse un JSON invalide", async () => {
-    const req = new Request("http://localhost/.netlify/functions/gemini", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: "{invalid-json",
-    });
+    const req = new Request(
+      "http://localhost/.netlify/functions/gemini",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: "{invalid-json",
+      }
+    );
 
     const response = await handler(req);
 
@@ -74,13 +80,14 @@ describe("Gemini API - Tests de la fonction", () => {
     const response = await sendRequest("POST", {
       message: "   ",
     });
-      it("refuse un message composé uniquement d'espaces Unicode", async () => {
-    const response = await sendRequest("POST", {
-      message: " \t\n\u00A0\u2003 ",
-    });
 
     expect(response.status).toBe(400);
   });
+
+  it("refuse un message composé uniquement d'espaces Unicode", async () => {
+    const response = await sendRequest("POST", {
+      message: " \t\n\u00A0\u2003 ",
+    });
 
     expect(response.status).toBe(400);
   });
@@ -93,6 +100,19 @@ describe("Gemini API - Tests de la fonction", () => {
     expect(response.status).toBe(400);
   });
 
+  it("accepte un message de exactement 4000 caractères", async () => {
+    mockGenerateContent.mockResolvedValue({
+      text: "Réponse de test.",
+    });
+
+    const response = await sendRequest("POST", {
+      message: "A".repeat(4000),
+    });
+
+    expect(response.status).toBe(200);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+  });
+
   it("refuse une configuration API manquante", async () => {
     delete process.env.GEMINI_API_KEY;
 
@@ -103,25 +123,10 @@ describe("Gemini API - Tests de la fonction", () => {
     expect(response.status).toBe(500);
   });
 
-    it("renvoie une réponse Gemini simulée", async () => {
+  it("renvoie une réponse Gemini simulée", async () => {
     mockGenerateContent.mockResolvedValue({
       text: "Voici un cocktail équilibré.",
     });
-        it("nettoie les espaces avant d'envoyer le message à Gemini", async () => {
-    mockGenerateContent.mockResolvedValue({
-      text: "Un cocktail à la fraise.",
-    });
-
-    await sendRequest("POST", {
-      message: "   Bonjour Gemini   ",
-    });
-
-    expect(mockGenerateContent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        contents: "Bonjour Gemini",
-      })
-    );
-  });
 
     const response = await sendRequest("POST", {
       message: "Propose-moi un cocktail à la fraise.",
@@ -135,6 +140,22 @@ describe("Gemini API - Tests de la fonction", () => {
       "Voici un cocktail équilibré."
     );
     expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("nettoie les espaces avant d'envoyer le message à Gemini", async () => {
+    mockGenerateContent.mockResolvedValue({
+      text: "Un cocktail à la fraise.",
+    });
+
+    await sendRequest("POST", {
+      message: "   Bonjour Gemini   ",
+    });
+
+    expect(mockGenerateContent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contents: "Bonjour Gemini",
+      })
+    );
   });
 
   it("gère une réponse Gemini sans texte", async () => {
@@ -151,20 +172,6 @@ describe("Gemini API - Tests de la fonction", () => {
     expect(response.status).toBe(200);
     expect(data.success).toBe(true);
     expect(data.reply).toBe("");
-  });
-
-    const response = await sendRequest("POST", {
-      message: "Propose-moi un cocktail à la fraise.",
-    });
-
-    const data = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(data.success).toBe(true);
-    expect(data.reply).toBe(
-      "Voici un cocktail équilibré."
-    );
-    expect(mockGenerateContent).toHaveBeenCalledTimes(1);
   });
 
   it("gère une erreur de communication avec Gemini", async () => {
