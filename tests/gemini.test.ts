@@ -96,10 +96,40 @@ describe("Gemini API - Tests de la fonction", () => {
     expect(response.status).toBe(500);
   });
 
-  it("renvoie une réponse Gemini simulée", async () => {
+    it("renvoie une réponse Gemini simulée", async () => {
     mockGenerateContent.mockResolvedValue({
       text: "Voici un cocktail équilibré.",
     });
+
+    const response = await sendRequest("POST", {
+      message: "Propose-moi un cocktail à la fraise.",
+    });
+
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.success).toBe(true);
+    expect(data.reply).toBe(
+      "Voici un cocktail équilibré."
+    );
+    expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("gère une réponse Gemini sans texte", async () => {
+    mockGenerateContent.mockResolvedValue({
+      text: undefined,
+    });
+
+    const response = await sendRequest("POST", {
+      message: "Propose-moi un cocktail.",
+    });
+
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.success).toBe(true);
+    expect(data.reply).toBe("");
+  });
 
     const response = await sendRequest("POST", {
       message: "Propose-moi un cocktail à la fraise.",
