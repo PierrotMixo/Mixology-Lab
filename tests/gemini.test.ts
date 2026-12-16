@@ -80,6 +80,13 @@ describe("Gemini API - Tests de la fonction", () => {
     const response = await sendRequest("POST", {
       message: "   ",
     });
+      it("refuse un message qui n'est pas une chaîne de caractères", async () => {
+    const response = await sendRequest("POST", {
+      message: 12345,
+    });
+
+    expect(response.status).toBe(400);
+  });
 
     expect(response.status).toBe(400);
   });
