@@ -4,9 +4,11 @@ import {
   classifyInventory,
   type InventoryProduct,
   type ClassifiedProduct,
-} from './inventory'
-import { findIngredient } from './engine/ingredients'
+} import { findIngredient } from './engine/ingredients'
 import { compareIngredients } from './engine/pairing'
+import {
+  recognizeIngredientInputs,
+} from './engine/ingredient-recognition'
 
 type ProfileSpec = {
   spirits: string[]
@@ -365,11 +367,32 @@ export function generateRecipes(
   const key = normalize(profile)
   const spec = profileSpecs[key] ?? profileSpecs.agrume
 
-  const requested = ingredientText
-    .split(/[,;\n]+/)
-    .map(value => value.trim())
-    .filter(Boolean)
-    .filter(value => !isVerjus(value))
+  const recognizedInputs = recognizeIngredientInputs(ingredientText)
+
+const requested = recognizedInputs
+  .map(result =>
+    result.confidence === 'confirmed'
+      ? result.ingredient.name
+      : result.input
+  )
+  .filter(value => !isVerjus(value))
+
+const unknownInputs = recognizedInputs.filter(
+  result => result.confidence === 'unknown'
+)
+
+const recognitionNotes = unknownInputs.length > 0
+  ? ` Ingrédients non reconnus dans le catalogue : ${
+      unknownInputs.map(result => {
+        const suggestions = result.suggestions
+          .map(ingredient => ingredient.name)
+
+        return suggestions.length > 0
+          ? `${result.input} (suggestions : ${suggestions.join(', ')})`
+          : `${result.input} (aucune suggestion disponible)`
+      }).join(' ; ')
+    }. Vérifier ces ingrédients avant validation de la recette.`
+  : ''
 
   const safeSeed = getSafeSeed(seed)
 
