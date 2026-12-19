@@ -187,7 +187,8 @@ export const ingredients: Ingredient[] = [
     forms: ['liquid'],
     roles: ['base', 'aromatique'],
     aromas: ['fumée', 'agave', 'bois', 'épices', 'fruits secs'],
-    taste:     pairingTags: ['orange', 'chocolat noir', 'piment', 'cacao', 'épices'],
+    taste: { acidity: 1, sweetness: 1, bitterness: 2, body: 4, intensity: 5 },
+    pairingTags: ['orange', 'chocolat noir', 'piment', 'cacao', 'épices'],
     notes: 'Mezcal vieilli au moins un an en contenant de bois, associant notes d’agave, fumée éventuelle et bois.'
   },
   {
