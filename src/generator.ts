@@ -598,12 +598,32 @@ function isEligibleProduct(
  * Cherche un ingrédient du catalogue correspondant au produit.
  * Les références sont également testées pour les produits de marque.
  */
+
 function findCatalogIngredient(item: ClassifiedProduct) {
-  return (
-    findIngredient(item.product.name) ??
-    (item.product.reference
-      ? findIngredient(item.product.reference)
-      : undefined)
+  const candidates = [
+    item.product.name,
+    item.product.reference,
+    item.product.category,
+    item.product.notes,
+  ].filter((value): value is string =>
+    Boolean(value?.trim())
+  )
+
+  for (const candidate of candidates) {
+    const recognized = recognizeIngredientInputs(candidate)
+
+    const match = recognized.find(
+      result => result.confidence === 'confirmed'
+    )
+
+    if (match?.confidence === 'confirmed') {
+      return match.ingredient
+    }
+  }
+
+  return undefined
+}
+
   )
 }
 
