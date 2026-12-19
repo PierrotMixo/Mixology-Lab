@@ -243,24 +243,28 @@ export function compareIngredients(
     type.push('contrast')
   }
 
-  const aromaScore = Math.round(
-    aromaAnalysis.similarity * 0.3
-  )
+  // Les affinités aromatiques représentent
+// jusqu'à 40 points.
+const aromaScore = Math.round(
+  aromaAnalysis.similarity * 0.4
+)
 
-  const tagScore = Math.min(
-    sharedTags.length * 4,
-    12
-  )
+// Les tags apportent un bonus limité.
+const tagScore = Math.min(
+  sharedTags.length * 3,
+  9
+)
 
-  const score = clamp(
-    Math.round(
-      15 +
-      aromaScore +
-      tagScore +
-      tasteScore +
-      contrastScore
-    )
+// Aucun bonus artificiel : seuls les critères
+// réellement identifiés contribuent au score.
+const score = clamp(
+  Math.round(
+    aromaScore +
+    tagScore +
+    tasteScore +
+    contrastScore
   )
+)
 
   const confidence = getConfidence(
     aromaAnalysis.similarity,
