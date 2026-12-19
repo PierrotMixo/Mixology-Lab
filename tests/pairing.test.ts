@@ -160,6 +160,28 @@ describe('Pairing score weighting', () => {
       'Gin',
       'Citron vert'
     )
+    
+  it('should respect score thresholds for confidence levels', () => {
+    const candidates = searchIngredients('')
+
+    for (let i = 0; i < candidates.length; i++) {
+      for (let j = i + 1; j < candidates.length; j++) {
+        const result = compareIngredients(
+          candidates[i],
+          candidates[j]
+        )
+
+        if (result.confidence === 'high') {
+          expect(result.score).toBeGreaterThanOrEqual(60)
+        }
+
+        if (result.confidence === 'moderate') {
+          expect(result.score).toBeGreaterThanOrEqual(35)
+        }
+      }
+    }
+  })
+
 
     const weakPairing = compareIngredients(
       'Vodka',
