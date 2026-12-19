@@ -154,3 +154,30 @@ describe('Explication des associations', () => {
     ).toBeNull()
   })
 })
+describe('Pairing score weighting', () => {
+  it('should rank documented pairings above weak pairings', () => {
+    const strongPairing = compareIngredients(
+      'Gin',
+      'Citron vert'
+    )
+
+    const weakPairing = compareIngredients(
+      'Vodka',
+      'Romarin'
+    )
+
+    expect(strongPairing.score).toBeGreaterThan(
+      weakPairing.score
+    )
+  })
+
+  it('should keep pairing scores within the valid range', () => {
+    const result = compareIngredients(
+      'Gin',
+      'Citron vert'
+    )
+
+    expect(result.score).toBeGreaterThanOrEqual(0)
+    expect(result.score).toBeLessThanOrEqual(100)
+  })
+})
