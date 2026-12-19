@@ -181,3 +181,26 @@ describe('Pairing score weighting', () => {
     expect(result.score).toBeLessThanOrEqual(100)
   })
 })
+  it('should keep confidence consistent with pairing strength', () => {
+    const strongPairing = compareIngredients(
+      'Gin',
+      'Citron vert'
+    )
+
+    const weakPairing = compareIngredients(
+      'Vodka',
+      'Romarin'
+    )
+
+    const confidenceLevels = {
+      low: 1,
+      moderate: 2,
+      high: 3,
+    }
+
+    expect(
+      confidenceLevels[strongPairing.confidence]
+    ).toBeGreaterThanOrEqual(
+      confidenceLevels[weakPairing.confidence]
+    )
+  })
