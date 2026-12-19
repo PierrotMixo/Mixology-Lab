@@ -178,7 +178,13 @@ function getAromaAnalysis(
  * Détermine la confiance à partir des signaux
  * indépendants disponibles.
  */
+
+/**
+ * Détermine le niveau de confiance à partir
+ * du score global et des signaux indépendants.
+ */
 function getConfidence(
+  score: number,
   aromaSimilarity: number,
   sharedTagsCount: number,
   tasteScore: number,
@@ -191,11 +197,17 @@ function getConfidence(
   if (tasteScore >= 12) evidence += 1
   if (contrastScore >= 8) evidence += 1
 
-  if (evidence >= 3) return 'high'
-  if (evidence >= 2) return 'moderate'
+  if (score >= 60 && evidence >= 2) {
+    return 'high'
+  }
+
+  if (score >= 35 && evidence >= 1) {
+    return 'moderate'
+  }
 
   return 'low'
 }
+
 /**
  * Compare deux ingrédients et calcule leur compatibilité.
  */
