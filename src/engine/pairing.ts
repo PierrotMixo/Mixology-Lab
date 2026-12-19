@@ -288,43 +288,71 @@ const score = clamp(
 
   const explanationParts: string[] = []
 
-  if (sharedAromas.length > 0) {
-    explanationParts.push(
-      `Proximités aromatiques : ${sharedAromas.join(', ')}.`
-    )
-  }
+// Identifier les complémentarités acidité / douceur.
+const acidSweetAtoB =
+  ingredientA.taste.acidity >= 3 &&
+  ingredientB.taste.sweetness >= 2
 
-  if (complementarity) {
-    explanationParts.push(
-      'Les profils gustatifs présentent une complémentarité intéressante.'
-    )
-  }
+const acidSweetBtoA =
+  ingredientB.taste.acidity >= 3 &&
+  ingredientA.taste.sweetness >= 2
 
-  if (contrast) {
-    explanationParts.push(
-      'Le contraste gustatif peut apporter du relief à cette association.'
-    )
-  }
+if (sharedAromas.length > 0) {
+  explanationParts.push(
+    `Proximités aromatiques : ${sharedAromas.join(', ')}.`
+  )
+}
 
-  if (sharedTags.length > 0) {
-    explanationParts.push(
-      `Affinités communes : ${sharedTags.join(', ')}.`
-    )
-  }
+// Expliquer précisément le rôle de chaque ingrédient.
+if (acidSweetAtoB) {
+  explanationParts.push(
+    `${ingredientA.name} apporte une acidité qui peut équilibrer la douceur de ${ingredientB.name}.`
+  )
+}
 
-  if (explanationParts.length === 0) {
-    explanationParts.push(
-      'Peu de signaux d’affinité ont été identifiés dans la base actuelle. Une dégustation permettra de valider cette association.'
-    )
-  }
+if (acidSweetBtoA) {
+  explanationParts.push(
+    `${ingredientB.name} apporte une acidité qui peut équilibrer la douceur de ${ingredientA.name}.`
+  )
+}
 
-  const confidenceText: Record<PairingConfidence, string> = {
-    low: 'Confiance limitée : peu de critères concordants.',
-    moderate: 'Confiance modérée : plusieurs critères concordent.',
-    high: 'Confiance élevée : plusieurs signaux indépendants concordent.',
-  }
+// Conserver une explication générale si la complémentarité
+// provient d'autres critères gustatifs.
+if (
+  complementarity &&
+  !acidSweetAtoB &&
+  !acidSweetBtoA
+) {
+  explanationParts.push(
+    'Les profils gustatifs présentent une complémentarité intéressante.'
+  )
+}
 
-  explanationParts.push(confidenceText[confidence])
+if (contrast) {
+  explanationParts.push(
+    'Le contraste gustatif peut apporter du relief à cette association.'
+  )
+}
+
+if (sharedTags.length > 0) {
+  explanationParts.push(
+    `Affinités communes : ${sharedTags.join(', ')}.`
+  )
+}
+
+if (explanationParts.length === 0) {
+  explanationParts.push(
+    'Peu de signaux d’affinité ont été identifiés dans la base actuelle. Une dégustation permettra de valider cette association.'
+  )
+}
+
+const confidenceText: Record<PairingConfidence, string> = {
+  low: 'Confiance limitée : peu de critères concordants.',
+  moderate: 'Confiance modérée : plusieurs critères concordent.',
+  high: 'Confiance élevée : plusieurs signaux indépendants concordent.',
+}
+
+explanationParts.push(confidenceText[confidence])
 
   return {
     ingredientA: ingredientA.name,
