@@ -624,8 +624,6 @@ function findCatalogIngredient(item: ClassifiedProduct) {
   return undefined
 }
 
-  )
-}
 
 /**
  * Ajoute un bonus lorsqu'une association est reconnue
