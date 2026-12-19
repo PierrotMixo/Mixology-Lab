@@ -279,6 +279,7 @@ const score = clamp(
 )
 
   const confidence = getConfidence(
+    score,
     aromaAnalysis.similarity,
     sharedTags.length,
     tasteScore,
