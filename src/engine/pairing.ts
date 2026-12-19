@@ -117,6 +117,7 @@ function getTasteComplementarity(
  * Les écarts seuls ne suffisent pas : ils doivent
  * correspondre à une opposition identifiable.
  */
+
 function getContrastScore(
   ingredientA: Ingredient,
   ingredientB: Ingredient
@@ -126,31 +127,34 @@ function getContrastScore(
 
   let score = 0
 
-  if (a.acidity >= 3 && b.sweetness >= 2) {
-    score += 4
-  }
-
-  if (b.acidity >= 3 && a.sweetness >= 2) {
-    score += 4
-  }
-
-  if (a.bitterness >= 3 && b.sweetness >= 2) {
-    score += 4
-  }
-
-  if (b.bitterness >= 3 && a.sweetness >= 2) {
-    score += 4
-  }
+  // Contraste de texture :
+  // une différence de corps peut apporter du relief.
+  const bodyDifference = Math.abs(a.body - b.body)
 
   if (
-    Math.abs(a.body - b.body) >= 2 &&
+    bodyDifference >= 2 &&
     Math.abs(a.intensity - b.intensity) <= 2
   ) {
-    score += 3
+    score += 6
+  }
+
+  // Contraste d'intensité :
+  // une différence modérée peut structurer l'association.
+  const intensityDifference = Math.abs(
+    a.intensity - b.intensity
+  )
+
+  if (
+    intensityDifference >= 2 &&
+    intensityDifference <= 3 &&
+    bodyDifference <= 2
+  ) {
+    score += 4
   }
 
   return score
 }
+
 
 /**
  * Compare les profils aromatiques.
