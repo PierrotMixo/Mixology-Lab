@@ -4,12 +4,12 @@ import {
   classifyInventory,
   type InventoryProduct,
   type ClassifiedProduct,
-} import { findIngredient } from './engine/ingredients'
+} from './inventory'
+import { findIngredient } from './engine/ingredients'
 import { compareIngredients } from './engine/pairing'
 import {
   recognizeIngredientInputs,
 } from './engine/ingredient-recognition'
-
 type ProfileSpec = {
   spirits: string[]
   accents: string[]
@@ -503,7 +503,7 @@ const recognitionNotes = unknownInputs.length > 0
       method: [...method],
       glass,
       garnish,
-      notes: `Profil ${profile || 'agrume'} : ${spec.notes} ${structure} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai. Prototype de création, à valider avant service.`,
+      notes: `Profil ${profile || 'agrume'} : ${spec.notes} ${structure} ; proportions de départ à ajuster selon le degré Brix, l’acidité des produits et la dilution. Les ingrédients ajoutés manuellement sont des pistes à intégrer et à doser après essai.${recognitionNotes} Prototype de création, à valider avant service.`,
       original: true,
     } satisfies Recipe
   })
