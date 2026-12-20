@@ -329,9 +329,49 @@ if (
 }
 
 if (contrast) {
-  explanationParts.push(
-    'Le contraste gustatif peut apporter du relief à cette association.'
+  const bodyA = ingredientA.taste.body
+  const bodyB = ingredientB.taste.body
+
+  const intensityA = ingredientA.taste.intensity
+  const intensityB = ingredientB.taste.intensity
+
+  const bodyDifference = Math.abs(bodyA - bodyB)
+  const intensityDifference = Math.abs(
+    intensityA - intensityB
   )
+
+  // Identifier l'ingrédient qui apporte le plus de corps.
+  if (
+    bodyDifference >= 2 &&
+    intensityDifference <= 2
+  ) {
+    const richerIngredient =
+      bodyA > bodyB ? ingredientA : ingredientB
+
+    const lighterIngredient =
+      bodyA > bodyB ? ingredientB : ingredientA
+
+    explanationParts.push(
+      `${richerIngredient.name} apporte davantage de corps que ${lighterIngredient.name}, ce qui peut donner du relief à l'association.`
+    )
+  }
+
+  // Identifier l'ingrédient qui apporte le plus d'intensité.
+  if (
+    intensityDifference >= 2 &&
+    intensityDifference <= 3 &&
+    bodyDifference <= 2
+  ) {
+    const strongerIngredient =
+      intensityA > intensityB ? ingredientA : ingredientB
+
+    const softerIngredient =
+      intensityA > intensityB ? ingredientB : ingredientA
+
+    explanationParts.push(
+      `${strongerIngredient.name} présente une intensité supérieure à ${softerIngredient.name}, ce qui peut structurer l'association.`
+    )
+  }
 }
 
 if (sharedTags.length > 0) {
