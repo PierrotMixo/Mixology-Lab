@@ -399,3 +399,111 @@ describe('Explications gustatives détaillées', () => {
     )
   })
 })
+
+describe('Explications aromatiques', () => {
+  const base = findIngredient('Gin')
+
+  const createAromaIngredient = (
+    name: string,
+    aromas: string[],
+    pairingTags: string[] = []
+  ) => {
+    if (!base) return undefined
+
+    return {
+      ...base,
+      id: name.toLowerCase().replace(/\s/g, '-'),
+      name,
+      aromas,
+      pairingTags,
+    }
+  }
+
+  it('identifies an identical shared aroma', () => {
+    const a = createAromaIngredient(
+      'Ingrédient A',
+      ['Citron']
+    )
+
+    const b = createAromaIngredient(
+      'Ingrédient B',
+      ['Citron']
+    )
+
+    if (!a || !b) return
+
+    const result = compareIngredients(a, b)
+
+    expect(result.sharedAromas.length).toBeGreaterThan(0)
+    expect(result.explanation).toContain(
+      'Proximités aromatiques'
+    )
+    expect(result.sharedAromas).toContain('Citron')
+  })
+
+  it('distinguishes close aromas from identical aromas', () => {
+    const a = createAromaIngredient(
+      'Ingrédient A',
+      ['Citron']
+    )
+
+    const b = createAromaIngredient(
+      'Ingrédient B',
+      ['Citron vert']
+    )
+
+    if (!a || !b) return
+
+    const result = compareIngredients(a, b)
+
+    expect(result.sharedAromas.length).toBeGreaterThan(0)
+    expect(result.sharedAromas).not.toContain('Citron')
+    expect(result.sharedAromas).not.toContain('Citron vert')
+    expect(result.sharedAromas[0]).toContain('↔')
+  })
+
+  it('does not confuse shared tags with shared aromas', () => {
+    const a = createAromaIngredient(
+      'Ingrédient A',
+      ['Citron'],
+      ['agrumes']
+    )
+
+    const b = createAromaIngredient(
+      'Ingrédient B',
+      ['Menthe'],
+      ['agrumes']
+    )
+
+    if (!a || !b) return
+
+    const result = compareIngredients(a, b)
+
+    expect(result.sharedAromas).toHaveLength(0)
+    expect(result.sharedTags).toContain('agrumes')
+    expect(result.explanation).not.toContain(
+      'Proximités aromatiques'
+    )
+  })
+
+  it('does not invent an aromatic connection', () => {
+    const a = createAromaIngredient(
+      'Ingrédient A',
+      ['Café']
+    )
+
+    const b = createAromaIngredient(
+      'Ingrédient B',
+      ['Concombre']
+    )
+
+    if (!a || !b) return
+
+    const result = compareIngredients(a, b)
+
+    expect(result.sharedAromas).toHaveLength(0)
+    expect(result.explanation).not.toContain(
+      'Proximités aromatiques'
+    )
+  })
+})
