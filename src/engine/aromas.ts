@@ -1,3 +1,4 @@
+
 import { normalizeIngredientName } from './ingredients'
 
 export type AromaFamilyId =
@@ -49,6 +50,7 @@ export type AromaComparison = {
   uniqueToA: string[]
   uniqueToB: string[]
   similarity: number
+  matches: AromaPairMatch[]
 }
 
 export const aromaFamilies: AromaFamilyDefinition[] = [
@@ -127,6 +129,7 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'anis', name: 'Anis', synonyms: ['anis vert'], intensity: 4, tags: ['anise', 'frais', 'reglisse'] },
     ],
   },
+
   {
     id: 'boises',
     name: 'Boisés et résineux',
@@ -473,6 +476,7 @@ function calculateAromaSimilarity(
     familyBonus + tagScore
   )
 }
+
 type ResolvedAroma = {
   key: string
   label: string
@@ -537,6 +541,7 @@ export function compareAromaProfiles(
       uniqueToA: uniqueA.map(item => item.label),
       uniqueToB: uniqueB.map(item => item.label),
       similarity: 0,
+      matches: [],
     }
   }
 
@@ -588,6 +593,7 @@ export function compareAromaProfiles(
   const matchedB = new Set<number>()
 
   const shared: string[] = []
+  const matches: AromaPairMatch[] = []
   let totalSimilarity = 0
 
   for (const pair of possiblePairs) {
@@ -642,6 +648,7 @@ export function compareAromaProfiles(
       0,
       Math.min(100, similarity)
     ),
+    matches,
   }
 }
 
