@@ -239,3 +239,163 @@ describe('Pairing score weighting', () => {
     )
   })
 })
+describe('Explications gustatives détaillées', () => {
+  const base = findIngredient('Gin')
+
+  const createIngredient = (
+    name: string,
+    taste: typeof base extends undefined
+      ? never
+      : NonNullable<typeof base>['taste']
+  ) => {
+    if (!base) return undefined
+
+    return {
+      ...base,
+      id: name.toLowerCase().replace(/\s/g, '-'),
+      name,
+      aromas: [],
+      pairingTags: [],
+      taste,
+    }
+  }
+
+  it('explains acidity balancing sweetness', () => {
+    const acid = createIngredient('Citron test', {
+      acidity: 4,
+      sweetness: 0,
+      bitterness: 0,
+      body: 2,
+      intensity: 3,
+    })
+
+    const sweet = createIngredient('Sirop test', {
+      acidity: 0,
+      sweetness: 3,
+      bitterness: 0,
+      body: 2,
+      intensity: 3,
+    })
+
+    if (!acid || !sweet) return
+
+    const result = compareIngredients(acid, sweet)
+
+    expect(result.explanation).toContain(
+      'Citron test apporte une acidité'
+    )
+    expect(result.explanation).toContain(
+      'équilibrer la douceur de Sirop test'
+    )
+  })
+
+  it('explains bitterness balanced by sweetness', () => {
+    const bitter = createIngredient('Amer test', {
+      acidity: 0,
+      sweetness: 0,
+      bitterness: 4,
+      body: 2,
+      intensity: 3,
+    })
+
+    const sweet = createIngredient('Sucre test', {
+      acidity: 0,
+      sweetness: 3,
+      bitterness: 0,
+      body: 2,
+      intensity: 3,
+    })
+
+    if (!bitter || !sweet) return
+
+    const result = compareIngredients(bitter, sweet)
+
+    expect(result.explanation).toContain(
+      'Amer test apporte une amertume'
+    )
+    expect(result.explanation).toContain(
+      'la douceur de Sucre test'
+    )
+  })
+
+  it('explains a difference in body', () => {
+    const rich = createIngredient('Ingrédient riche', {
+      acidity: 0,
+      sweetness: 0,
+      bitterness: 3,
+      body: 4,
+      intensity: 3,
+    })
+
+    const light = createIngredient('Ingrédient léger', {
+      acidity: 0,
+      sweetness: 2,
+      bitterness: 0,
+      body: 1,
+      intensity: 3,
+    })
+
+    if (!rich || !light) return
+
+    const result = compareIngredients(rich, light)
+
+    expect(result.explanation).toContain(
+      'apporte davantage de corps que'
+    )
+  })
+
+  it('explains a difference in intensity', () => {
+    const strong = createIngredient('Arôme puissant', {
+      acidity: 3,
+      sweetness: 0,
+      bitterness: 0,
+      body: 2,
+      intensity: 5,
+    })
+
+    const soft = createIngredient('Arôme doux', {
+      acidity: 0,
+      sweetness: 2,
+      bitterness: 0,
+      body: 2,
+      intensity: 2,
+    })
+
+    if (!strong || !soft) return
+
+    const result = compareIngredients(strong, soft)
+
+    expect(result.explanation).toContain(
+      'présente une intensité supérieure à'
+    )
+  })
+
+  it('does not invent a taste complementarity', () => {
+    const neutralA = createIngredient('Neutre A', {
+      acidity: 0,
+      sweetness: 0,
+      bitterness: 0,
+      body: 2,
+      intensity: 1,
+    })
+
+    const neutralB = createIngredient('Neutre B', {
+      acidity: 0,
+      sweetness: 0,
+      bitterness: 0,
+      body: 2,
+      intensity: 4,
+    })
+
+    if (!neutralA || !neutralB) return
+
+    const result = compareIngredients(neutralA, neutralB)
+
+    expect(result.explanation).not.toContain(
+      'complémentarité intéressante'
+    )
+    expect(result.explanation).toContain(
+      'Peu de signaux d’affinité'
+    )
+  })
+})
