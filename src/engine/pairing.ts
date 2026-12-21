@@ -316,6 +316,27 @@ if (acidSweetBtoA) {
   )
 }
 
+// Identifier les complémentarités amertume / douceur.
+const bitterSweetAtoB =
+  ingredientA.taste.bitterness >= 3 &&
+  ingredientB.taste.sweetness >= 2
+
+const bitterSweetBtoA =
+  ingredientB.taste.bitterness >= 3 &&
+  ingredientA.taste.sweetness >= 2
+
+if (bitterSweetAtoB) {
+  explanationParts.push(
+    `${ingredientA.name} apporte une amertume que la douceur de ${ingredientB.name} peut contribuer à adoucir.`
+  )
+}
+
+if (bitterSweetBtoA) {
+  explanationParts.push(
+    `${ingredientB.name} apporte une amertume que la douceur de ${ingredientA.name} peut contribuer à adoucir.`
+  )
+}
+
 // Conserver une explication générale si la complémentarité
 // provient d'autres critères gustatifs.
 if (
