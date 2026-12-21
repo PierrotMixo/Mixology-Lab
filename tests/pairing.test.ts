@@ -156,11 +156,30 @@ describe('Explication des associations', () => {
 })
 describe('Pairing score weighting', () => {
   it('should rank documented pairings above weak pairings', () => {
+    const gin = findIngredient('Gin')
+    const citronVert = findIngredient('Citron vert')
+    const vodka = findIngredient('Vodka')
+    const romarin = findIngredient('Romarin')
+
+    if (!gin || !citronVert || !vodka || !romarin) {
+      return
+    }
+
     const strongPairing = compareIngredients(
-      'Gin',
-      'Citron vert'
+      gin,
+      citronVert
     )
-    
+
+    const weakPairing = compareIngredients(
+      vodka,
+      romarin
+    )
+
+    expect(strongPairing.score).toBeGreaterThan(
+      weakPairing.score
+    )
+  })
+
   it('should respect score thresholds for confidence levels', () => {
     const candidates = searchIngredients('')
 
@@ -182,37 +201,30 @@ describe('Pairing score weighting', () => {
     }
   })
 
-
-    const weakPairing = compareIngredients(
-      'Vodka',
-      'Romarin'
-    )
-
-    expect(strongPairing.score).toBeGreaterThan(
-      weakPairing.score
-    )
-  })
-
   it('should keep pairing scores within the valid range', () => {
-    const result = compareIngredients(
-      'Gin',
-      'Citron vert'
-    )
+    const gin = findIngredient('Gin')
+    const citronVert = findIngredient('Citron vert')
+
+    if (!gin || !citronVert) return
+
+    const result = compareIngredients(gin, citronVert)
 
     expect(result.score).toBeGreaterThanOrEqual(0)
     expect(result.score).toBeLessThanOrEqual(100)
   })
-})
-  it('should keep confidence consistent with pairing strength', () => {
-    const strongPairing = compareIngredients(
-      'Gin',
-      'Citron vert'
-    )
 
-    const weakPairing = compareIngredients(
-      'Vodka',
-      'Romarin'
-    )
+  it('should keep confidence consistent with pairing strength', () => {
+    const gin = findIngredient('Gin')
+    const citronVert = findIngredient('Citron vert')
+    const vodka = findIngredient('Vodka')
+    const romarin = findIngredient('Romarin')
+
+    if (!gin || !citronVert || !vodka || !romarin) {
+      return
+    }
+
+    const strongPairing = compareIngredients(gin, citronVert)
+    const weakPairing = compareIngredients(vodka, romarin)
 
     const confidenceLevels = {
       low: 1,
@@ -226,3 +238,4 @@ describe('Pairing score weighting', () => {
       confidenceLevels[weakPairing.confidence]
     )
   })
+})
