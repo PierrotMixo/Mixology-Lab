@@ -34,6 +34,16 @@ export type AromaMatch = {
   confidence: number
 }
 
+export type AromaPairMatch = {
+  aromaA: string
+  aromaB: string
+  family: AromaFamilyId | null
+  familyName: string | null
+  sharedTags: string[]
+  similarity: number
+  exact: boolean
+}
+
 export type AromaComparison = {
   shared: string[]
   uniqueToA: string[]
