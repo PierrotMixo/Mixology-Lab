@@ -483,11 +483,40 @@ export function suggestPairings(
 
       const reasons: string[] = []
 
-      if (comparison.sharedAromas.length > 0) {
-        reasons.push(
-          `Proximités aromatiques : ${comparison.sharedAromas.join(', ')}`
-        )
-      }
+if (comparison.matches.length > 0) {
+  for (const match of comparison.matches) {
+    if (match.exact) {
+      reasons.push(
+        `Correspondance aromatique directe : ${match.aromaA}`
+      )
+      continue
+    }
+
+    const details: string[] = []
+
+    if (match.familyName) {
+      details.push(`famille ${match.familyName}`)
+    }
+
+    if (match.sharedTags.length > 0) {
+      details.push(
+        `notes communes : ${match.sharedTags.join(', ')}`
+      )
+    }
+
+    const detailText = details.length > 0
+      ? ` (${details.join(' ; ')})`
+      : ''
+
+    reasons.push(
+      `Proximité entre ${match.aromaA} et ${match.aromaB}${detailText}`
+    )
+  }
+} else if (comparison.sharedAromas.length > 0) {
+  reasons.push(
+    `Proximités aromatiques : ${comparison.sharedAromas.join(', ')}`
+  )
+}
 
       if (comparison.sharedTags.length > 0) {
         reasons.push(
