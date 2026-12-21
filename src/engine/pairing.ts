@@ -300,10 +300,35 @@ const acidSweetBtoA =
   ingredientB.taste.acidity >= 3 &&
   ingredientA.taste.sweetness >= 2
 
-if (sharedAromas.length > 0) {
-  explanationParts.push(
-    `Proximités aromatiques : ${sharedAromas.join(', ')}.`
-  )
+if (aromaAnalysis.matches.length > 0) {
+  for (const match of aromaAnalysis.matches) {
+    if (match.exact) {
+      explanationParts.push(
+        `Correspondance aromatique directe : ${match.aromaA}.`
+      )
+      continue
+    }
+
+    const details: string[] = []
+
+    if (match.familyName) {
+      details.push(`famille aromatique ${match.familyName}`)
+    }
+
+    if (match.sharedTags.length > 0) {
+      details.push(
+        `notes communes : ${match.sharedTags.join(', ')}`
+      )
+    }
+
+    const detailText = details.length > 0
+      ? ` (${details.join(' ; ')})`
+      : ''
+
+    explanationParts.push(
+      `${match.aromaA} présente une proximité avec ${match.aromaB}${detailText} (similarité : ${match.similarity} %).`
+    )
+  }
 }
 
 // Expliquer précisément le rôle de chaque ingrédient.
