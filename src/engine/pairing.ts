@@ -171,6 +171,7 @@ function getAromaAnalysis(
   return {
     sharedAromas: comparison.shared,
     similarity: clamp(comparison.similarity),
+    matches : comparison.matches,
   }
 }
 
