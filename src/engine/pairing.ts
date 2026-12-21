@@ -5,6 +5,7 @@ import {
 
 import {
   compareAromaProfiles,
+  type AromaPairMatch,
 } from './aromas'
 
 export type PairingType =
@@ -24,6 +25,7 @@ export type PairingResult = {
   confidence: PairingConfidence
   type: PairingType[]
   sharedAromas: string[]
+  matches: AromaPairMatch[]
   sharedTags: string[]
   explanation: string
 }
@@ -423,6 +425,7 @@ explanationParts.push(confidenceText[confidence])
     confidence,
     type,
     sharedAromas,
+    matches: aromaAnalysis.matches,
     sharedTags,
     explanation: explanationParts.join(' '),
   }
