@@ -610,6 +610,33 @@ export function compareAromaProfiles(
     const itemA = uniqueA[pair.indexA]
     const itemB = uniqueB[pair.indexB]
 
+      const exact = itemA.key === itemB.key
+  const matchA = itemA.match
+  const matchB = itemB.match
+
+  const tagsB = matchB
+    ? getNormalizedTags(matchB.descriptor)
+    : new Set<string>()
+
+  const sharedTags =
+    matchA && matchB
+      ? matchA.descriptor.tags.filter(tag =>
+          tagsB.has(normalizeAromaText(tag))
+        )
+      : []
+
+  const sameFamily =
+    matchA && matchB && matchA.family === matchB.family
+
+  matches.push({
+    aromaA: itemA.label,
+    aromaB: itemB.label,
+    family: sameFamily ? matchA.family : null,
+    familyName: sameFamily ? matchA.familyName : null,
+    sharedTags,
+    similarity: Math.round(pair.score * 100),
+    exact,
+  })
     if (itemA.key === itemB.key) {
       shared.push(itemA.label)
     } else {
