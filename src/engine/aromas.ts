@@ -661,7 +661,7 @@ if (exact) {
 }
 
 totalSimilarity += pair.score
-
+  }
   const uniqueToA = uniqueA
     .filter((_, index) => !matchedA.has(index))
     .map(item => item.label)
