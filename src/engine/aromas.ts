@@ -309,8 +309,6 @@ function calculateSearchConfidence(
   for (const term of normalizedTerms) {
     if (term.length < 3) continue
 
-    // Une expression complète contenue dans une autre
-    // est utile, mais ne vaut pas une correspondance exacte.
     if (
       term.includes(normalizedQuery) ||
       normalizedQuery.includes(term)
@@ -319,11 +317,9 @@ function calculateSearchConfidence(
         Math.min(term.length, normalizedQuery.length) /
         Math.max(term.length, normalizedQuery.length)
 
-      bestScore = Math.max(
-        bestScore,
-        0.65 + lengthRatio * 0.2
-      )
+      const partialScore = 0.55 + lengthRatio * 0.25
 
+      bestScore = Math.max(bestScore, partialScore)
       continue
     }
 
@@ -343,28 +339,31 @@ function calculateSearchConfidence(
     }
 
     const matchedWords = queryWords.filter(word =>
-      termWords.some(termWord =>
-        termWord === word ||
-        (
-          Math.min(termWord.length, word.length) >= 4 &&
+      termWords.some(termWord => {
+        if (termWord === word) return true
+
+        const minLength = Math.min(
+          termWord.length,
+          word.length
+        )
+
+        return (
+          minLength >= 5 &&
           (
             termWord.startsWith(word) ||
             word.startsWith(termWord)
           )
         )
-      )
+      })
     )
 
     const coverage = matchedWords.length / queryWords.length
 
-    if (coverage === 1) {
-      bestScore = Math.max(bestScore, 0.78)
-    } else {
-      bestScore = Math.max(
-        bestScore,
-        coverage * 0.65
-      )
-    }
+    const wordScore = coverage === 1
+      ? 0.75
+      : coverage * 0.6
+
+    bestScore = Math.max(bestScore, wordScore)
   }
 
   return bestScore
