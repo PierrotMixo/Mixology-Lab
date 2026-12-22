@@ -121,13 +121,13 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
     descriptors: [
       { id: 'gingembre', name: 'Gingembre', synonyms: ['gingembre frais'], intensity: 5, tags: ['piquant', 'frais', 'chaud'] },
       { id: 'cannelle', name: 'Cannelle', synonyms: ['bâton de cannelle'], intensity: 4, tags: ['chaud', 'doux', 'boise'] },
-      { id: 'cardamome', name: 'Cardamome', synonyms: ['cardamome verte'], intensity: 5, tags: ['frais', 'epice', 'eucalyptus'] },
-      { id: 'poivre-noir', name: 'Poivre noir', synonyms: ['poivre concassé'], intensity: 5, tags: ['piquant', 'sec', 'epice'] },
+      { id: 'poivre-noir', name: 'Poivre noir', synonyms: ['poivre concassé'], intensity: 5, tags: ['piquant', 'sec', 'epice', 'poivre'] },
       { id: 'piment', name: 'Piment', synonyms: ['chili', 'piment rouge'], intensity: 5, tags: ['piquant', 'chaud', 'intense'] },
       { id: 'muscade', name: 'Muscade', synonyms: ['noix de muscade'], intensity: 4, tags: ['chaud', 'boise', 'epice'] },
       { id: 'clou-girofle', name: 'Clou de girofle', synonyms: ['girofle'], intensity: 5, tags: ['chaud', 'medicinal', 'boise'] },
-      { id: 'anis', name: 'Anis', synonyms: ['anis vert'], intensity: 4, tags: ['anise', 'frais', 'reglisse'] },
-    ],
+      { id: 'cardamome', name: 'Cardamome', synonyms: ['cardamome verte'], intensity: 5, tags: ['frais', 'epice', 'camphre', 'citronne'] },
+      { id: 'anis', name: 'Anis', synonyms: ['anis vert'], intensity: 4, tags: ['anise', 'reglisse', 'aromatique'] },
+      ],
   },
 
   {
@@ -139,10 +139,10 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'cedre', name: 'Cèdre', synonyms: ['bois de cèdre'], intensity: 4, tags: ['boise', 'sec', 'resineux'] },
       { id: 'santal', name: 'Santal', synonyms: ['bois de santal'], intensity: 4, tags: ['boise', 'cremeux', 'doux'] },
       { id: 'pin', name: 'Pin', synonyms: ['aiguilles de pin'], intensity: 5, tags: ['resineux', 'frais', 'vert'] },
-      { id: 'genievre', name: 'Genévrier', synonyms: ['baie de genièvre'], intensity: 5, tags: ['resineux', 'poivre', 'gin'] },
+      { id: 'genievre', name: 'Genévrier', synonyms: ['baie de genièvre'], intensity: 5, tags: ['resineux', 'poivre', 'boise', 'frais'] },
       { id: 'fumee', name: 'Fumée', synonyms: ['fumé', 'tourbé'], intensity: 5, tags: ['fume', 'boise', 'intense'] },
       { id: 'tabac', name: 'Tabac', synonyms: ['feuille de tabac'], intensity: 4, tags: ['sec', 'boise', 'cuir'] },
-      { id: 'cuir', name: 'Cuir', synonyms: ['notes animales'], intensity: 4, tags: ['animal', 'boise', 'sec'] },
+      { id: 'cuir', name: 'Cuir', synonyms: ['notes animales'], intensity: 4, tags: ['cuir', 'boise', 'sec', 'fume'] },
       { id: 'sous-bois', name: 'Sous-bois', synonyms: ['terre humide', 'humus'], intensity: 3, tags: ['terreux', 'humide', 'boise'] },
     ],
   },
@@ -169,8 +169,8 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
       { id: 'vanille', name: 'Vanille', synonyms: ['gousse de vanille', 'vanilline'], intensity: 4, tags: ['doux', 'cremeux', 'patisserie'] },
       { id: 'caramel', name: 'Caramel', synonyms: ['caramel doux'], intensity: 4, tags: ['sucre', 'beurre', 'patisserie'] },
       { id: 'miel', name: 'Miel', synonyms: ['miel floral'], intensity: 4, tags: ['sucre', 'floral', 'rond'] },
-      { id: 'amande', name: 'Amande', synonyms: ['amande douce'], intensity: 3, tags: ['sec', 'noyeau', 'gourmand'] },
-      { id: 'noisette', name: 'Noisette', synonyms: ['praline noisette'], intensity: 4, tags: ['noyeau', 'grille', 'gourmand'] },
+      { id: 'amande', name: 'Amande', synonyms: ['amande douce'], intensity: 3, tags: ['sec', 'noyau', 'gourmand'] },
+      { id: 'noisette', name: 'Noisette', synonyms: ['praline noisette'], intensity: 4, tags: ['noyau', 'grille', 'gourmand'] }, 
       { id: 'coco', name: 'Noix de coco', synonyms: ['lait de coco', 'coco fraîche'], intensity: 4, tags: ['exotique', 'cremeux', 'doux'] },
       { id: 'biscuit', name: 'Biscuit', synonyms: ['sablé', 'biscuit beurré'], intensity: 3, tags: ['patisserie', 'beurre', 'cereale'] },
       { id: 'creme', name: 'Crème', synonyms: ['crème fraîche', 'crème lactée'], intensity: 3, tags: ['lacte', 'cremeux', 'rond'] },
@@ -184,7 +184,7 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
     descriptors: [
       { id: 'sel-marin', name: 'Sel marin', synonyms: ['sel de mer', 'salin'], intensity: 3, tags: ['salin', 'mineral', 'umami'] },
       { id: 'iode', name: 'Iodé', synonyms: ['iode marin', 'embruns'], intensity: 4, tags: ['marin', 'salin', 'frais'] },
-      { id: 'pierre-mouillee', name: 'Pierre mouillée', synonyms: ['pierre humide', 'pierre à fusil'], intensity: 3, tags: ['mineral', 'sec', 'frais'] },
+      { id: 'pierre-mouillee', name: 'Pierre mouillée', synonyms: ['pierre humide'], intensity: 3, tags: ['mineral', 'sec', 'frais'] },
       { id: 'craie', name: 'Craie', synonyms: ['crayeux'], intensity: 2, tags: ['mineral', 'sec', 'delicat'] },
       { id: 'silex', name: 'Silex', synonyms: ['pierre à fusil'], intensity: 4, tags: ['mineral', 'fumee', 'sec'] },
       { id: 'algue', name: 'Algue', synonyms: ['algue marine', 'varech'], intensity: 4, tags: ['marin', 'vegetal', 'iode'] },
@@ -196,7 +196,7 @@ export const aromaFamilies: AromaFamilyDefinition[] = [
     name: 'Fermentés et lactiques',
     description: "Notes issues de fermentations, d'acidité lactique et de maturations.",
     descriptors: [
-      { id: 'yaourt', name: 'Yaourt', synonyms: ['lactique', 'lait fermenté'], intensity: 3, tags: ['lacte', 'acidule', 'cremeux'] },
+      { id: 'yaourt', name: 'Yaourt', synonyms: ['yaourt nature', 'lait fermenté'], intensity: 3, tags: ['lacte', 'acidule', 'cremeux'] },
       { id: 'kefir', name: 'Kéfir', synonyms: ['kéfir de fruits', 'kéfir de lait'], intensity: 4, tags: ['fermente', 'acidule', 'frais'] },
       { id: 'kombucha', name: 'Kombucha', synonyms: ['thé fermenté'], intensity: 4, tags: ['fermente', 'acidule', 'the'] },
       { id: 'vinaigre', name: 'Vinaigre', synonyms: ['vinaigre de cidre', 'vinaigre de vin'], intensity: 5, tags: ['acidule', 'fermente', 'piquant'] },
@@ -621,45 +621,46 @@ export function compareAromaProfiles(
     matchedB.add(pair.indexB)
 
     const itemA = uniqueA[pair.indexA]
-    const itemB = uniqueB[pair.indexB]
+const itemB = uniqueB[pair.indexB]
 
-      const exact = itemA.key === itemB.key
-  const matchA = itemA.match
-  const matchB = itemB.match
+const exact = itemA.key === itemB.key
 
-  const tagsB = matchB
-    ? getNormalizedTags(matchB.descriptor)
-    : new Set<string>()
+const matchA = itemA.match
+const matchB = itemB.match
 
-  const sharedTags =
-    matchA && matchB
-      ? matchA.descriptor.tags.filter(tag =>
-          tagsB.has(normalizeAromaText(tag))
-        )
-      : []
+const sameFamily = Boolean(
+  matchA &&
+  matchB &&
+  matchA.family === matchB.family
+)
 
-  const sameFamily =
-    matchA && matchB && matchA.family === matchB.family
+const tagsB = matchB
+  ? getNormalizedTags(matchB.descriptor)
+  : new Set<string>()
 
-  matches.push({
-    aromaA: itemA.label,
-    aromaB: itemB.label,
-    family: sameFamily ? matchA.family : null,
-    familyName: sameFamily ? matchA.familyName : null,
-    sharedTags,
-    similarity: Math.round(pair.score * 100),
-    exact,
-  })
-    if (itemA.key === itemB.key) {
-      shared.push(itemA.label)
-    } else {
-      shared.push(
-        `${itemA.label} ↔ ${itemB.label}`
-      )
-    }
+const sharedTags = matchA && matchB
+  ? matchA.descriptor.tags.filter(tag =>
+      tagsB.has(normalizeAromaText(tag))
+    )
+  : []
 
-    totalSimilarity += pair.score
-  }
+matches.push({
+  aromaA: itemA.label,
+  aromaB: itemB.label,
+  family: sameFamily && matchA ? matchA.family : null,
+  familyName: sameFamily && matchA ? matchA.familyName : null,
+  sharedTags,
+  similarity: exact ? 100 : Math.round(pair.score * 100),
+  exact,
+})
+
+if (exact) {
+  shared.push(itemA.label)
+} else {
+  shared.push(`${itemA.label} ↔ ${itemB.label}`)
+}
+
+totalSimilarity += pair.score
 
   const uniqueToA = uniqueA
     .filter((_, index) => !matchedA.has(index))
