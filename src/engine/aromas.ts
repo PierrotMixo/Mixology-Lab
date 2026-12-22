@@ -216,12 +216,6 @@ const allAromaMatches: AromaMatch[] = aromaFamilies.flatMap(family =>
   }))
 )
 
-const aromaById = new Map(
-  allAromaMatches.map(match => [
-    match.descriptor.id,
-    match,
-  ])
-)
 
 function normalizeAromaText(value: string): string {
   return normalizeIngredientName(value.trim())
