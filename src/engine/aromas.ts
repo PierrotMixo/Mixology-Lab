@@ -280,6 +280,47 @@ export function findAroma(query: string): AromaMatch[] {
  * Les termes courts et les correspondances partielles
  * sont fortement pénalisés.
  */
+function isOneCharacterTypo(
+  a: string,
+  b: string
+): boolean {
+  if (a === b) return true
+
+  if (Math.abs(a.length - b.length) > 1) {
+    return false
+  }
+
+  let differences = 0
+  let indexA = 0
+  let indexB = 0
+
+  while (indexA < a.length && indexB < b.length) {
+    if (a[indexA] === b[indexB]) {
+      indexA++
+      indexB++
+      continue
+    }
+
+    differences++
+
+    if (differences > 1) return false
+
+    if (a.length > b.length) {
+      indexA++
+    } else if (b.length > a.length) {
+      indexB++
+    } else {
+      indexA++
+      indexB++
+    }
+  }
+
+  if (indexA < a.length || indexB < b.length) {
+    differences++
+  }
+
+  return differences === 1
+}
 function calculateSearchConfidence(
   query: string,
   terms: string[]
@@ -303,20 +344,6 @@ function calculateSearchConfidence(
   for (const term of normalizedTerms) {
     if (term.length < 3) continue
 
-    if (
-      term.includes(normalizedQuery) ||
-      normalizedQuery.includes(term)
-    ) {
-      const lengthRatio =
-        Math.min(term.length, normalizedQuery.length) /
-        Math.max(term.length, normalizedQuery.length)
-
-      const partialScore = 0.55 + lengthRatio * 0.25
-
-      bestScore = Math.max(bestScore, partialScore)
-      continue
-    }
-
     const queryWords = normalizedQuery
       .split(/\s+/)
       .filter(word => word.length >= 3)
@@ -336,18 +363,13 @@ function calculateSearchConfidence(
       termWords.some(termWord => {
         if (termWord === word) return true
 
-        const minLength = Math.min(
-          termWord.length,
-          word.length
+        const distance = Math.abs(
+          termWord.length - word.length
         )
 
-        return (
-          minLength >= 5 &&
-          (
-            termWord.startsWith(word) ||
-            word.startsWith(termWord)
-          )
-        )
+        if (distance > 1) return false
+
+        return isOneCharacterTypo(termWord, word)
       })
     )
 
@@ -362,6 +384,7 @@ function calculateSearchConfidence(
 
   return bestScore
 }
+        
 
 /**
  * Recherche les arômes par nom, synonyme ou tag.
