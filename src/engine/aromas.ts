@@ -466,14 +466,28 @@ function calculateAromaSimilarity(
     ? sharedTags.length / unionSize
     : 0
 
-  const familyBonus =
-    aromaA.family === aromaB.family ? 0.25 : 0
+  const sameFamily =
+    aromaA.family === aromaB.family
+
+  const intensityDifference = Math.abs(
+    aromaA.descriptor.intensity -
+    aromaB.descriptor.intensity
+  )
+
+  const familyBonus = sameFamily ? 0.25 : 0
+
+  const intensityBonus =
+    intensityDifference === 0
+      ? 0.10
+      : intensityDifference === 1
+        ? 0.05
+        : 0
 
   const tagScore = tagSimilarity * 0.5
 
   return Math.min(
     0.85,
-    familyBonus + tagScore
+    familyBonus + intensityBonus + tagScore
   )
 }
 
