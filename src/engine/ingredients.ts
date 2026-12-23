@@ -631,7 +631,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'elderflower-liqueur',
     name: 'Liqueur de sureau',
-    aliases: ['St-Germain', 'Elderflower','Liqueur de fleur de sureau],
+    aliases: ['St-Germain', 'Elderflower','Liqueur de fleur de sureau'],
     family: 'liqueurs',
     subfamily: 'Liqueur florale',
     forms: ['liquid'],
