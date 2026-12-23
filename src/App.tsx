@@ -6,10 +6,86 @@ import type { Recipe } from './types'
 import { recognizeIngredientInputs } from './engine/ingredient-recognition'
 
 type Tab = 'create' | 'bar' | 'library' | 'lab' | 'saved'
-type BarItem = { id:string; name:string; brand:string; reference:string; category:string; abv:string; volume:string; notes:string; photoName?:string }
+type BarItem = {
+  id: string
+  name: string
+  brand: string
+  reference: string
+  category: string
+  abv: string
+  volume: string
+  notes: string
+  photoData?: string
+}
 const loadBar = (): BarItem[] => { try { return JSON.parse(localStorage.getItem('mixology-bar') || '[]') as BarItem[] } catch { return [] } }
 const loadSaved = (): Recipe[] => {
   try { return JSON.parse(localStorage.getItem('mixology-saved') || '[]') as Recipe[] } catch { return [] }
+}
+
+function compressImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+
+    reader.onerror = () => {
+      reject(new Error('Lecture de la photo impossible'))
+    }
+
+    reader.onload = () => {
+      const image = new Image()
+
+      image.onerror = () => {
+        reject(new Error('Format de photo non reconnu'))
+      }
+
+      image.onload = () => {
+        const maxDimension = 1000
+        const scale = Math.min(
+          1,
+          maxDimension / Math.max(image.width, image.height)
+        )
+
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(image.width * scale)
+        canvas.height = Math.round(image.height * scale)
+
+        const context = canvas.getContext('2d')
+
+        if (!context) {
+          reject(new Error('Compression impossible'))
+          return
+        }
+
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        context.drawImage(
+          image,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        )
+
+        let quality = 0.8
+        let compressed = canvas.toDataURL('image/jpeg', quality)
+
+        while (compressed.length > 500_000 && quality > 0.4) {
+          quality -= 0.1
+          compressed = canvas.toDataURL('image/jpeg', quality)
+        }
+
+        if (compressed.length > 500_000) {
+          reject(new Error('Photo trop volumineuse après compression'))
+          return
+        }
+
+        resolve(compressed)
+      }
+
+      image.src = String(reader.result)
+    }
+
+    reader.readAsDataURL(file)
+  })
 }
 
 export default function App() {
@@ -33,6 +109,19 @@ export default function App() {
     [ingredientText]
   )
 
+  const handlePhotoChange = async (file?: File) => {
+    if (!file) return
+
+    try {
+      const compressed = await compressImage(file)
+      setPhotoPreview(compressed)
+      setNotice('Photo compressée et prête à être enregistrée')
+    } catch {
+      setPhotoPreview('')
+      setNotice('Impossible d’utiliser cette photo. Essaie une image plus légère.')
+    }
+  }
+
   const save = (recipe: Recipe) => {
     const next = saved.some(r => r.id === recipe.id) ? saved.filter(r => r.id !== recipe.id) : [recipe, ...saved]
     setSaved(next); localStorage.setItem('mixology-saved', JSON.stringify(next))
@@ -55,7 +144,11 @@ const make = () => {
   const library = useMemo(() => classics.filter(r => (r.name+' '+r.category+' '+r.profile.join(' ')).toLowerCase().includes(search.toLowerCase())), [search])
   const addBarItem = () => {
     if (!barForm.name.trim()) { setNotice('Indique au minimum le nom du produit'); return }
-    const item:BarItem = {id:`bar-${Date.now()}`, ...barForm, photoName: photoPreview ? 'Photo ajoutée' : undefined}
+    const item: BarItem = {
+      id: `bar-${Date.now()}`,
+      ...barForm,
+      photoData: photoPreview || undefined,
+    }
     const next=[item,...barItems]; setBarItems(next); localStorage.setItem('mixology-bar',JSON.stringify(next))
     setBarForm({name:'',brand:'',reference:'',category:'Spiritueux',abv:'',volume:'70 cl',notes:''}); setPhotoPreview(''); setShowAdd(false); setNotice('Produit ajouté à Mon Bar'); window.setTimeout(()=>setNotice(''),2200)
   }
@@ -155,7 +248,7 @@ const makeFromBar = () => {
                           ))}
                         </>
                       ) : (
-                        <p className="microcopy">Aucune correspondance fiable. Cet ingrédient ne sera pas utilisé dans la génération pour le moment.</p>
+                        <p className="microcopy">Aucune correspondance fiable dans le catalogue. Cet ingrédient sera conservé comme piste expérimentale et ajouté aux recettes, mais devra être vérifié et dosé après essai.</p>
                       )}
                     </div>
                   )}
@@ -173,10 +266,45 @@ const makeFromBar = () => {
         <div className="eyebrow">YOUR PERSONAL INVENTORY</div><h1>Mon <em>Bar.</em></h1><p className="lead">Tes bouteilles, tes références et tes ingrédients. Sans suivi de quantités.</p>
         <div className="bar-summary"><div><strong>{barItems.length}</strong><span>PRODUITS ENREGISTRÉS</span></div><button className="primary-btn compact" onClick={()=>setShowAdd(true)}><Plus size={16}/> Ajouter un produit</button></div>
         <div className="bar-actions"><button className="secondary-btn" onClick={makeFromBar}><Sparkles size={16}/> Créer avec mon stock</button><button className="secondary-btn" onClick={()=>{setShowAdd(true);setNotice('Tu peux joindre une photo de l’étiquette dans le formulaire.')}}><Camera size={16}/> Ajouter par photo</button></div>
-        {barItems.length===0 ? <div className="empty"><Wine size={28}/><strong>Ton bar est encore vide.</strong><p>Ajoute tes spiritueux, liqueurs, sirops, jus et softs pour commencer.</p></div> : <div className="inventory-list">{barItems.map(item=><article className="inventory-item" key={item.id}><div className="inventory-icon"><Wine size={19}/></div><div className="inventory-info"><strong>{item.name}</strong><span>{[item.brand,item.reference,item.category].filter(Boolean).join(' · ')}</span><small>{[item.abv?`${item.abv} % vol.`:'',item.volume,item.notes].filter(Boolean).join(' · ')}</small></div><button className="icon-btn danger-icon" onClick={()=>removeBarItem(item.id)} aria-label="Supprimer le produit"><Trash2 size={17}/></button></article>)}</div>}
+        {barItems.length===0 ? <div className="empty"><Wine size={28}/><strong>Ton bar est encore vide.</strong><p>Ajoute tes spiritueux, liqueurs, sirops, jus et softs pour commencer.</p></div> : <div className="inventory-list">{barItems.map(item=><article className="inventory-item" key={item.id}><div className="inventory-icon"><Wine size={19}/></div>{item.photoData && (
+  <img
+    src={item.photoData}
+    alt={`Photo de ${item.name}`}
+    style={{
+      width: '48px',
+      height: '48px',
+      objectFit: 'cover',
+      borderRadius: '8px',
+      flexShrink: 0,
+    }}
+  />
+)}<div className="inventory-info"><strong>{item.name}</strong><span>{[item.brand,item.reference,item.category].filter(Boolean).join(' · ')}</span><small>{[item.abv?`${item.abv} % vol.`:'',item.volume,item.notes].filter(Boolean).join(' · ')}</small></div><button className="icon-btn danger-icon" onClick={()=>removeBarItem(item.id)} aria-label="Supprimer le produit"><Trash2 size={17}/></button></article>)}</div>}
         {stockRecipes.length>0 && <><div className="section-head"><div><div className="eyebrow">INVENTORY IDEAS</div><h2>Pistes avec ton stock</h2></div><span className="count">{stockRecipes.length} IDÉES</span></div><div className="recipe-grid">{stockRecipes.map(r=><RecipeCard key={r.id} recipe={r} saved={saved.some(s=>s.id===r.id)} onOpen={()=>setSelected(r)} onSave={()=>save(r)}/>)}</div><p className="microcopy">Ces pistes utilisent les produits enregistrés. Les proportions et associations restent à valider par dégustation.</p></>}
         {showAdd && <div className="modal-backdrop" onClick={()=>setShowAdd(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">PERSONAL INVENTORY</div><h2>Ajouter un produit</h2></div><button className="icon-btn" onClick={()=>setShowAdd(false)}><X size={20}/></button></div>
-          <label className="field-label">PHOTO DE L’ÉTIQUETTE <span className="optional">FACULTATIF</span></label><label className="photo-upload"><Camera size={18}/><span>{photoPreview?'Photo sélectionnée':'Prendre ou choisir une photo'}</span><input type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files?.[0]; if(f){const reader=new FileReader();reader.onload=()=>setPhotoPreview(String(reader.result||''));reader.readAsDataURL(f)}}}/></label>{photoPreview && <img className="label-preview" src={photoPreview} alt="Aperçu de l’étiquette"/>}
+          <label className="field-label">PHOTO DE L’ÉTIQUETTE <span className="optional">FACULTATIF</span></label>
+          <label className="photo-upload">
+            <Camera size={18} />
+            <span>
+              {photoPreview
+                ? 'Photo sélectionnée'
+                : 'Prendre ou choisir une photo'}
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={e => {
+                void handlePhotoChange(e.target.files?.[0])
+              }}
+            />
+          </label>
+          {photoPreview && (
+            <img
+              className="label-preview"
+              src={photoPreview}
+              alt="Aperçu de l’étiquette"
+            />
+          )}
                     <p className="microcopy">La photo sert de référence visuelle. La lecture automatique de l’étiquette nécessitera le branchement du moteur de reconnaissance ; vérifie les informations saisies.</p>
           <label className="field-label">NOM DU PRODUIT *</label><input className="form-input" value={barForm.name} onChange={e=>setBarForm({...barForm,name:e.target.value})} placeholder="Ex. London Dry Gin"/>
           <label className="field-label">MARQUE</label><input className="form-input" value={barForm.brand} onChange={e=>setBarForm({...barForm,brand:e.target.value})} placeholder="Ex. Tanqueray"/>
@@ -318,4 +446,3 @@ function RecipeModal({
     </div>
   )
 }
-  
