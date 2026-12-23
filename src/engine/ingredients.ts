@@ -592,7 +592,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'poire-williams',
     name: 'Eau-de-vie de poire Williams',
-    aliases: ['Poire Williams', 'Williams pear brandy'],
+    aliases: ['Poire Williams', 'Williams pear brandy','Eau-de-vie de poire'],
     family: 'spiritueux',
     subfamily: 'Eau-de-vie de fruit',
     forms: ['liquid'],
@@ -631,7 +631,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'elderflower-liqueur',
     name: 'Liqueur de sureau',
-    aliases: ['St-Germain', 'Elderflower'],
+    aliases: ['St-Germain', 'Elderflower','Liqueur de fleur de sureau],
     family: 'liqueurs',
     subfamily: 'Liqueur florale',
     forms: ['liquid'],
