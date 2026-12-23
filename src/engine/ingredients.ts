@@ -260,7 +260,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'cognac',
     name: 'Cognac',
-    aliases: ['Eau-de-vie de vin', 'Brandy'],
+    aliases: ['Eau-de-vie de vin'],
     family: 'spiritueux',
     subfamily: 'Brandy',
     forms: ['liquid'],
@@ -365,7 +365,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'traditional-white-rum',
     name: 'Rhum blanc traditionnel',
-    aliases: ['Rhum blanc', 'Rhum blanc de mélasse', 'White rum'],
+    aliases: [ 'Rhum blanc de mélasse', 'White rum'],
     family: 'spiritueux',
     subfamily: 'Rhum traditionnel',
     forms: ['liquid'],
@@ -426,7 +426,6 @@ export const ingredients: Ingredient[] = [
     aromas: ['raisin', 'prune', 'bois', 'épices', 'fruits secs'],
     taste: { acidity: 1, sweetness: 1, bitterness: 1, body: 4, intensity: 5 },
     pairingTags: ['prune', 'orange', 'chocolat', 'vanille', 'noix'],
-
     notes: 'Eau-de-vie de vin du Sud-Ouest français, souvent riche et expressive après vieillissement.'
   },
   {
@@ -446,7 +445,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'raspberry-eau-de-vie',
           name: 'Eau-de-vie de framboise',
-    aliases: ['Framboise', 'Raspberry eau-de-vie'],
+    aliases: ['Raspberry eau-de-vie'],
     family: 'spiritueux',
     subfamily: 'Eau-de-vie de fruit',
     forms: ['liquid'],
@@ -670,7 +669,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'creme-de-cassis',
     name: 'Crème de cassis',
-    aliases: ['Cassis'],
+    aliases: ['Crème de cassis'],
     family: 'liqueurs',
     subfamily: 'Liqueur de fruits noirs',
     forms: ['liquid'],
@@ -874,7 +873,7 @@ export const ingredients: Ingredient[] = [
   {
     id: 'raspberry',
     name: 'Framboise',
-    aliases: ['Purée de framboise', 'Sirop de framboise'],
+    aliases: ['Purée de framboise'],
     family: 'fruits',
     subfamily: 'Petits fruits rouges',
     forms: ['fresh', 'juice', 'puree'],
