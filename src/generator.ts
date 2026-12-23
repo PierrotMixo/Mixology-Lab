@@ -39,11 +39,11 @@ const profileSpecs: Record<string, ProfileSpec> = {
 
   fruite: {
     spirits: ['Vodka', 'Gin', 'Rhum blanc', 'Pisco', 'Tequila blanco'],
-    accents: ['Purée de framboise', 'Liqueur de mûre', 'Purée de pêche', 'Cordial de fraise', 'Liqueur de cassis'],
+    accents: [ 'Purée de framboise',  'Fraise','Crème de cassis'],
     acids: ['Jus de citron jaune', 'Jus de citron vert'],
-    sweeteners: ['Sirop de framboise', 'Sirop de pêche', 'Sirop simple'],
+    sweeteners: ['Sirop simple'],
     mockBases: ['Thé noir léger', 'Jus de pomme trouble', 'Infusion d’hibiscus', 'Jus de raisin rouge', 'Eau de fraise'],
-    mockAccents: ['Purée de framboise', 'Purée de pêche', 'Coulis de fraise', 'Shrub de mûre', 'Jus de cassis'],
+    mockAccents: ['Purée de framboise', 'Fraise','Cassis'],
     mockSweeteners: ['Sirop de fruits rouges', 'Sirop de pêche', 'Sirop simple'],
     garnish: ['Framboise fraîche', 'Fine tranche de pêche', 'Fraise et feuille de menthe'],
     glass: ['Coupe', 'Highball', 'Tumbler'],
