@@ -439,7 +439,6 @@ sec: {
     'Menthe',
     'Basilic',
     'Cordial de concombre',
-    'Liqueur de sureau',
   ],
   mockSweeteners: [
     'Sirop simple',
