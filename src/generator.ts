@@ -24,31 +24,106 @@ type ProfileSpec = {
 }
 
 const profileSpecs: Record<string, ProfileSpec> = {
+
   agrume: {
-    spirits: ['Gin', 'Tequila blanco', 'Vodka', 'Rhum blanc', 'Pisco'],
-    accents: ['Liqueur de pamplemousse', 'Triple sec', 'Cordial de yuzu', 'Liqueur de bergamote', 'Liqueur d’orange'],
-    acids: ['Jus de citron vert', 'Jus de citron jaune', 'Jus de pamplemousse rose'],
-    sweeteners: ['Sirop d’agave', 'Cordial d’agrumes', 'Sirop simple'],
-    mockBases: ['Thé blanc infusé à froid', 'Eau de coco', 'Infusion de citronnelle', 'Jus de raisin blanc'],
-    mockAccents: ['Cordial de yuzu', 'Shrub de pamplemousse', 'Jus de mandarine', 'Cordial de bergamote', 'Zeste d’orange infusé'],
-    mockSweeteners: ['Sirop d’agave', 'Sirop de citronnelle', 'Cordial d’agrumes'],
-    garnish: ['Twist de citron jaune', 'Zeste de pamplemousse', 'Quartier de mandarine'],
+    spirits: [
+      'Gin',
+      'Tequila blanco',
+      'Vodka',
+      'Rhum blanc',
+      'Pisco',
+    ],
+    accents: [
+      'Liqueur de pamplemousse',
+      'Triple sec',
+      'Cordial de yuzu',
+      'Liqueur de bergamote',
+      'Liqueur d’orange',
+    ],
+    acids: [
+      'Jus de citron vert',
+      'Jus de citron jaune',
+      'Pamplemousse',
+    ],
+    sweeteners: [
+      'Sirop d’agave',
+      'Cordial de yuzu',
+      'Sirop simple',
+    ],
+    mockBases: [
+      'Thé vert',
+      'Eau de coco',
+      'Eau gazeuse',
+      'Jus de cranberry',
+    ],
+    mockAccents: [
+      'Cordial de yuzu',
+      'Pamplemousse',
+      'Orange',
+      'Yuzu',
+    ],
+    mockSweeteners: [
+      'Sirop d’agave',
+      'Sirop simple',
+      'Cordial de yuzu',
+    ],
+    garnish: [
+      'Twist de citron jaune',
+      'Zeste de pamplemousse',
+      'Quartier de mandarine',
+    ],
     glass: ['Coupe', 'Highball', 'Nick & Nora'],
     notes: 'Agrumes nets, huiles essentielles, acidité vive et finale fraîche.',
   },
 
+
+  
   fruite: {
-    spirits: ['Vodka', 'Gin', 'Rhum blanc', 'Pisco', 'Tequila blanco'],
-    accents: [ 'Purée de framboise',  'Fraise','Crème de cassis'],
-    acids: ['Jus de citron jaune', 'Jus de citron vert'],
-    sweeteners: ['Sirop simple'],
-    mockBases: ['Thé noir léger', 'Jus de pomme trouble', 'Infusion d’hibiscus', 'Jus de raisin rouge', 'Eau de fraise'],
-    mockAccents: ['Purée de framboise', 'Fraise','Cassis'],
-    mockSweeteners: ['Sirop de fruits rouges', 'Sirop de pêche', 'Sirop simple'],
-    garnish: ['Framboise fraîche', 'Fine tranche de pêche', 'Fraise et feuille de menthe'],
+    spirits: [
+      'Vodka',
+      'Gin',
+      'Rhum blanc',
+      'Pisco',
+      'Tequila blanco',
+    ],
+    accents: [
+      'Purée de framboise',
+      'Fraise',
+      'Crème de cassis',
+    ],
+    acids: [
+      'Jus de citron jaune',
+      'Jus de citron vert',
+    ],
+    sweeteners: [
+      'Sirop simple',
+    ],
+    mockBases: [
+      'Thé vert',
+      'Jus de pomme',
+      'Eau de coco',
+      'Jus de cranberry',
+      'Jus de grenade',
+    ],
+    mockAccents: [
+      'Purée de framboise',
+      'Fraise',
+      'Cassis',
+    ],
+    mockSweeteners: [
+      'Sirop de grenadine',
+      'Sirop simple',
+      'Sirop d’orgeat',
+    ],
+    garnish: [
+      'Framboise fraîche',
+      'Fine tranche de pêche',
+      'Fraise et feuille de menthe',
+    ],
     glass: ['Coupe', 'Highball', 'Tumbler'],
     notes: 'Fruit identifiable, fraîcheur préservée et sucre maîtrisé.',
   },
+
 
   floral: {
   spirits: [
@@ -124,11 +199,11 @@ const profileSpecs: Record<string, ProfileSpec> = {
     'Jus de pomme',
   ],
   mockAccents: [
-    'Tonic',
-    'Pamplemousse',
-    'Shrub de pomme',
-    'Cordial de concombre',
-  ],
+  'Eau tonique',
+  'Pamplemousse',
+  'Shrub de pomme',
+  'Cordial de concombre',
+],
   mockSweeteners: [
     'Sirop simple',
     'Sirop de miel',
@@ -317,10 +392,10 @@ const profileSpecs: Record<string, ProfileSpec> = {
     'Falernum',
   ],
   acids: [
-    'Orange',
-    'Citron jaune',
-    'Poire',
-  ],
+  'Orange',
+  'Citron jaune',
+  'Citron vert',
+],
   sweeteners: [
     'Sirop de miel',
     'Sirop d’érable',
@@ -385,12 +460,12 @@ sec: {
     'Eau de coco',
   ],
   mockAccents: [
-    'Concombre',
-    'Romarin',
-    'Gentiane',
-    'Shrub de pomme',
-    'Cordial de yuzu',
-  ],
+  'Concombre',
+  'Romarin',
+  'Pamplemousse',
+  'Shrub de pomme',
+  'Cordial de yuzu',
+],
   mockSweeteners: [
     'Sirop simple',
     'Cordial de concombre',
