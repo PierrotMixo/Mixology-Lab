@@ -25,7 +25,11 @@ export type ParsedIngredient = {
   volumeMl: number | undefined
 }
 
-export type RecipeBalanceResult = BalanceAnalysis & {
+export type RecipeBalanceResult = Omit<
+  BalanceAnalysis,
+  'score'
+> & {
+  score: number | null
   unknownIngredients: string[]
   recognizedIngredients: number
   totalIngredients: number
@@ -315,15 +319,25 @@ export function analyzeWeightedRecipe(
     }
   }
 
-  const score = calculateBalanceScore(profile)
+    const hasUsableVolumes = totalWeight > 0
+
+  const score = hasUsableVolumes
+    ? calculateBalanceScore(profile)
+    : null
 
   const {
     strengths,
     weaknesses,
-  } = analyzeBalance(profile)
+  } = hasUsableVolumes
+    ? analyzeBalance(profile)
+    : {
+        strengths: [],
+        weaknesses: [],
+      }
 
-  const suggestions =
-    generateBalanceSuggestions(profile)
+  const suggestions = hasUsableVolumes
+    ? generateBalanceSuggestions(profile)
+    : []
 
   /**
    * La confiance mesure ici la reconnaissance
@@ -359,11 +373,11 @@ export function analyzeWeightedRecipe(
     )
   }
 
-  if (recognized.length > 0 && totalWeight === 0) {
+    if (totalWeight === 0) {
     warnings.push(
-      'Aucun volume exploitable : le profil gustatif ne peut pas être pondéré correctement.'
+      'Aucun volume exploitable : le score et le profil gustatif ne peuvent pas être calculés correctement.'
     )
-  }
+    }
 
   if (unknownIngredients.length === 0 &&
       unweightedIngredients.length === 0 &&
