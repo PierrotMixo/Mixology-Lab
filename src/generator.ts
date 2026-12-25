@@ -657,6 +657,18 @@ function getSafeSeed(seed: number): number {
     : Date.now()
 }
 
+function resolveDrinkType(
+  type: DrinkType | 'surprise',
+  seed: number
+): DrinkType {
+  if (type !== 'surprise') {
+    return type
+  }
+
+  return seed % 2 === 0
+    ? 'cocktail'
+    : 'mocktail'
+}
 function hasVermouth(ingredients: Recipe['ingredients']): boolean {
   return ingredients.some(item =>
     normalize(item.name).includes('vermouth')
@@ -736,9 +748,8 @@ export function generateRecipes(
   seed = Date.now(),
   ingredientText = ''
 ): Recipe[] {
-  const actualType: DrinkType =
-    type === 'mocktail' ? 'mocktail' : 'cocktail'
-
+  const safeSeed = getSafeSeed(seed)
+  const actualType = resolveDrinkType(type, safeSeed)
   const key = normalize(profile)
   const spec = profileSpecs[key] ?? profileSpecs.agrume
 
@@ -769,7 +780,6 @@ const recognitionNotes = unknownInputs.length > 0
     }. Vérifier ces ingrédients avant validation de la recette.`
   : ''
 
-  const safeSeed = getSafeSeed(seed)
 
   return Array.from({ length: 5 }, (_, i) => {
     const variant = (safeSeed + i) % 5
@@ -1115,12 +1125,10 @@ export function generateRecipesFromInventory(
   seed: number,
   inventory: InventoryProduct[]
 ): Recipe[] {
-  const actualType: DrinkType =
-    type === 'mocktail' ? 'mocktail' : 'cocktail'
+  const safeSeed = getSafeSeed(seed)
+  const actualType = resolveDrinkType(type, safeSeed)
 
   const key = normalize(profile)
-  const safeSeed = getSafeSeed(seed)
-
   // Le verjus est exclu avant même la classification.
   const safeInventory = inventory.filter(item => {
     const productText = normalize([
