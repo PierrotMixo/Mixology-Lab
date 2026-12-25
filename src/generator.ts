@@ -563,18 +563,18 @@ function amountFor(
   const safeIndex = ((index % 5) + 5) % 5
 
   if (type === 'mocktail') {
-    return ['70 ml', '60 ml', '75 ml', '65 ml', '80 ml'][safeIndex]
+    return ['7 cl', '6 cl', '7,5 cl', '6,5 cl', '8 cl'][safeIndex]
   }
 
   if (strength === 'strong') {
-    return ['60 ml', '65 ml', '55 ml', '60 ml', '65 ml'][safeIndex]
+    return ['6 cl', '6,5 cl', '5,5 cl', '6 cl', '6,5 cl'][safeIndex]
   }
 
   if (strength === 'light') {
-    return ['40 ml', '45 ml', '40 ml', '45 ml', '40 ml'][safeIndex]
+    return ['4 cl', '4,5 cl', '4 cl', '4,5 cl', '4 cl'][safeIndex]
   }
 
-  return ['50 ml', '55 ml', '50 ml', '55 ml', '50 ml'][safeIndex]
+  return ['5 cl', '5,5 cl', '5 cl', '5,5 cl', '5 cl'][safeIndex]
 }
 
 function getSafeSeed(seed: number): number {
@@ -722,18 +722,18 @@ const recognitionNotes = unknownInputs.length > 0
     const amount = amountFor(i, strength, actualType)
 
     const accentAmount = actualType === 'mocktail'
-      ? variant === 2 ? '25 ml' : '20 ml'
-      : variant === 1 ? '20 ml'
-        : variant === 3 ? '15 ml' : '12,5 ml'
+  ? variant === 2 ? '2,5 cl' : '2 cl'
+  : variant === 1 ? '2 cl'
+    : variant === 3 ? '1,5 cl' : '1,25 cl'
 
-    const acidAmount = variant === 1 || variant === 3
-      ? '15 ml'
-      : '20 ml'
+const acidAmount = variant === 1 || variant === 3
+  ? '1,5 cl'
+  : '2 cl'
 
-    const sweetAmount = normalize(sweet).includes('solution saline')
-      ? '2 gouttes'
-      : variant === 1 ? '5 ml'
-        : variant === 3 ? '7,5 ml' : '10 ml'
+const sweetAmount = normalize(sweet).includes('solution saline')
+  ? '2 gouttes'
+  : variant === 1 ? '0,5 cl'
+    : variant === 3 ? '0,75 cl' : '1 cl'
 
     const ingredients: Recipe['ingredients'] = [
       { name: spirit, amount },
@@ -755,7 +755,7 @@ const recognitionNotes = unknownInputs.length > 0
     if (sparkling) {
       ingredients.push({
         name: 'Eau pétillante',
-        amount: actualType === 'mocktail' ? '100 ml' : '60 ml',
+        amount: actualType === 'mocktail' ? '10 cl' : '6 cl',
       })
     }
 
@@ -765,7 +765,7 @@ const recognitionNotes = unknownInputs.length > 0
     ) {
       ingredients.push({
         name: 'Lait végétal ou mousse légère',
-        amount: '30 ml (optionnel)',
+        amount: '3 cl (optionnel)',
       })
     }
 
