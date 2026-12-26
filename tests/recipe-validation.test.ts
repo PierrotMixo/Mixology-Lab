@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { validateRecipe } from '../src/engine/recipe-validation'
-
+import {
+  validateRecipe,
+  rankRecipes,
+} from '../src/engine/recipe-validation'
 describe('Validation des recettes', () => {
   it('analyse une composition avec des quantités exploitables', () => {
     const result = validateRecipe({
@@ -75,5 +77,66 @@ describe('Validation des recettes', () => {
 
     expect(result.qualityScore).toBeNull()
     expect(result.status).toBe('needs-review')
+  })
+})
+describe('Classement des recettes', () => {
+  const validRecipe = {
+    ingredients: [
+      { name: 'Gin', amount: '4 cl' },
+      { name: 'Triple sec', amount: '2 cl' },
+      { name: 'Jus de citron vert', amount: '2 cl' },
+      { name: 'Sirop simple', amount: '1 cl' },
+    ],
+  }
+
+  const reviewRecipe = {
+    ingredients: [
+      { name: 'Gin', amount: '4 cl' },
+      { name: 'Ingrédient inconnu', amount: '2 cl' },
+    ],
+  }
+
+  const rejectedRecipe = {
+    ingredients: [
+      { name: 'Gin', amount: '4 cl' },
+      { name: 'Gin', amount: '2 cl' },
+    ],
+  }
+
+  it('place les recettes valides avant celles à vérifier', () => {
+    const recipes = [
+      reviewRecipe,
+      rejectedRecipe,
+      validRecipe,
+    ]
+
+    const ranked = rankRecipes(recipes)
+
+    expect(ranked[0]).toBe(validRecipe)
+    expect(ranked[1]).toBe(reviewRecipe)
+    expect(ranked[2]).toBe(rejectedRecipe)
+  })
+
+  it('ne modifie pas le tableau d’origine', () => {
+    const recipes = [
+      reviewRecipe,
+      validRecipe,
+      rejectedRecipe,
+    ]
+
+    const originalOrder = [...recipes]
+
+    rankRecipes(recipes)
+
+    expect(recipes).toEqual(originalOrder)
+  })
+
+  it('conserve les cinq recettes générées', () => {
+    const recipes = Array.from(
+      { length: 5 },
+      () => validRecipe
+    )
+
+    expect(rankRecipes(recipes)).toHaveLength(5)
   })
 })
