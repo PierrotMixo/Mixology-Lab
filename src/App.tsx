@@ -6,7 +6,7 @@ import type { Recipe } from './types'
 import { recognizeIngredientInputs } from './engine/ingredient-recognition'
 import RightsHome from './rights/components/RightsHome'
 
-type Tab = 'create' | 'bar' | 'library' | 'lab' | 'saved' | 'rights' |
+type Tab = 'create' | 'bar' | 'library' | 'lab' | 'saved' | 'rights' 
 type BarItem = {
   id: string
   name: string
