@@ -477,4 +477,3 @@ function RecipeModal({
     </div>
   )
 }
-}
