@@ -10,6 +10,7 @@ import { compareIngredients } from './engine/pairing'
 import {
   recognizeIngredientInputs,
 } from './engine/ingredient-recognition'
+import { rankRecipes } from './engine/recipe-validation'
 type ProfileSpec = {
   spirits: string[]
   accents: string[]
@@ -781,7 +782,7 @@ const recognitionNotes = unknownInputs.length > 0
   : ''
 
 
-  return Array.from({ length: 5 }, (_, i) => {
+    const recipes = Array.from({ length: 5 }, (_, i) => {
     const variant = (safeSeed + i) % 5
 
     const spirit = actualType === 'cocktail'
@@ -892,6 +893,7 @@ const sweetAmount = normalize(sweet).includes('solution saline')
       original: true,
     } satisfies Recipe
   })
+  return rankRecipes(recipes)
 }
 
 const profileAromas: Record<string, string[]> = {
@@ -1156,7 +1158,7 @@ export function generateRecipesFromInventory(
     'sweet',
   ]
 
-  return recipes.map((recipe, recipeIndex) => {
+    const stockRecipes = recipes.map((recipe, recipeIndex) => {
     const used = new Set<string>()
 
     const variant = (safeSeed + recipeIndex) % 5
@@ -1240,4 +1242,5 @@ export function generateRecipesFromInventory(
       notes: `${notes} Sélection des produits selon leur rôle, leur profil aromatique et leur compatibilité avec la base lorsque celle-ci est reconnue dans le catalogue. Les ingrédients absents sont signalés « À prévoir ». Les dosages et équilibres restent à valider avant service.`,
     }
   })
+  return rankRecipes(stockRecipes)
 }
