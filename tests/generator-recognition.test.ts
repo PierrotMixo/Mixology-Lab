@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   generateRecipes,
   generateRecipesFromInventory,
-} from '../../generator'
+} from '../src/generator'
 
 describe('Reconnaissance des ingrédients dans le générateur', () => {
   it('convertit un alias reconnu en nom officiel', () => {
