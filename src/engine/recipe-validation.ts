@@ -98,3 +98,47 @@ export function validateRecipe(
     analysis,
   }
 }
+/**
+ * Classe les recettes selon leur fiabilité,
+ * puis selon leur score sensoriel.
+ *
+ * Le tri est stable : en cas d'égalité,
+ * l'ordre initial est conservé.
+ */
+export function rankRecipes<T extends Pick<Recipe, 'ingredients'>>(
+  recipes: T[]
+): T[] {
+  const statusPriority = {
+    valid: 0,
+    'needs-review': 1,
+    rejected: 2,
+  } as const
+
+  return recipes
+    .map((recipe, index) => ({
+      recipe,
+      index,
+      validation: validateRecipe(recipe),
+    }))
+    .sort((a, b) => {
+      const statusDifference =
+        statusPriority[a.validation.status] -
+        statusPriority[b.validation.status]
+
+      if (statusDifference !== 0) {
+        return statusDifference
+      }
+
+      const scoreA = a.validation.qualityScore ?? -1
+      const scoreB = b.validation.qualityScore ?? -1
+
+      const scoreDifference = scoreB - scoreA
+
+      if (scoreDifference !== 0) {
+        return scoreDifference
+      }
+
+      return a.index - b.index
+    })
+    .map(item => item.recipe)
+}
