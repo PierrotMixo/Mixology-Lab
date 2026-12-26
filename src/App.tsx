@@ -4,8 +4,9 @@ import { classics, profiles } from './data'
 import { generateRecipes, generateRecipesFromInventory } from './generator'
 import type { Recipe } from './types'
 import { recognizeIngredientInputs } from './engine/ingredient-recognition'
+import RightsHome from './rights/components/RightsHome'
 
-type Tab = 'create' | 'bar' | 'library' | 'lab' | 'saved'
+type Tab = 'create' | 'bar' | 'library' | 'lab' | 'saved' | 'rights' |
 type BarItem = {
   id: string
   name: string
@@ -188,7 +189,8 @@ const makeFromBar = () => {
     {id:'bar' as Tab,label:'Mon Bar',icon:Wine},
     {id:'library' as Tab,label:'Bibliothèque',icon:BookOpen},
     {id:'lab' as Tab,label:'Laboratoire',icon:FlaskConical},
-    {id:'saved' as Tab,label:'Favoris',icon:Bookmark}
+    {id:'saved' as Tab,label:'Favoris',icon:Bookmark},
+    {id:'rights' as Tab,label:'Mes droits',icon:BookOpen}
   ]
   return <div className="app-shell">
     <header className="topbar">
@@ -317,6 +319,7 @@ const makeFromBar = () => {
       </section>}
       {tab==='library' && <section className="view"><div className="eyebrow">THE REFERENCE COLLECTION</div><h1>La <em>bibliothèque.</em></h1><p className="lead">Des repères classiques pour nourrir la créativité.</p><div className="searchbox"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher une recette ou un profil"/></div><div className="library-list">{library.map(r=><button className="library-row" key={r.id} onClick={()=>setSelected(r)}><div><strong>{r.name}</strong><span>{r.category} · {r.profile.join(' / ')}</span></div><ChevronRight size={18}/></button>)}</div><p className="microcopy">Bibliothèque initiale de démonstration. Les recettes et leurs variantes doivent être vérifiées avec vos références professionnelles avant mise à la carte.</p></section>}
       {tab==='lab' && <section className="view"><div className="eyebrow">EXPERIMENTATION STUDIO</div><h1>Le <em>laboratoire.</em></h1><p className="lead">Une zone de travail pour transformer une idée en protocole reproductible.</p><div className="lab-cards">{[['Infusions & macérations','Temps, température, extraction aromatique.'],['Cordials & shrubs','Acidité, sucre, conservation et équilibre.'],['Clarification','Texture, limpidité et stabilité.'],['Carbonatation','Bulles, pression et service.']].map(([a,b])=><div className="lab-card" key={a}><FlaskConical size={19}/><div><strong>{a}</strong><p>{b}</p></div></div>)}</div><button className="primary-btn" onClick={()=>{setKind('cocktail');setProfile('herbacé');setStrength('balanced');make()}}><Sparkles size={17}/> Générer une piste expérimentale</button><div className="safety-note"><strong>Rigueur professionnelle</strong><p>Documenter les lots, les dates, les températures et les conditions de conservation. Ne pas servir une préparation dont la stabilité ou la sécurité alimentaire n’a pas été validée.</p></div></section>}
+      {tab==='rights' && <RightsHome />}
       {tab==='saved' && <section className="view"><div className="eyebrow">YOUR PERSONAL ARCHIVE</div><h1>Vos <em>favoris.</em></h1><p className="lead">Votre collection de recettes, conservée sur cet appareil.</p>{saved.length===0?<div className="empty"><Bookmark size={28}/><strong>Votre collection commence ici.</strong><p>Enregistrez une recette depuis une fiche pour la retrouver ici.</p></div>:<div className="recipe-grid">{saved.map(r=><RecipeCard key={r.id} recipe={r} saved onOpen={()=>setSelected(r)} onSave={()=>save(r)}/>)}</div>}<button className="text-btn danger" onClick={()=>{if(confirm('Effacer tous les favoris enregistrés sur cet appareil ?')){setSaved([]);localStorage.removeItem('mixology-saved')}}}><Trash2 size={15}/> Effacer les favoris</button></section>}
           </main>
     <footer><span>MIXOLOGY LAB</span><span>CRAFTED FOR BARTENDERS · V2.0</span></footer>
