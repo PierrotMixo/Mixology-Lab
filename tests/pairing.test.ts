@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest'
 import {
   findIngredient,
   searchIngredients,
-} from '../ingredients'
+} from '../src/engine/ingredients'
 
 import {
   compareIngredients,
   suggestPairings,
   explainPairing,
-} from '../pairing'
+} from '../src/engine/pairing'
 
 describe('Comparaison des ingrédients', () => {
   it('compare deux ingrédients connus', () => {
