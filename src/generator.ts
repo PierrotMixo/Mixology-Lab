@@ -837,7 +837,7 @@ const recognitionNotes = unknownInputs.length > 0
       : pickIngredient(
           spec.mockSweeteners,
           seededIndex(safeSeed, i, 601, spec.mockSweeteners.length)
-        )a
+        )
 
     const amount = amountFor(i, strength, actualType)
 
