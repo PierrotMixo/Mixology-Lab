@@ -48,9 +48,9 @@ export default async (req: Request) => {
     );
   }
 
-  if (
+    if (
     typeof body.message !== "string" ||
-    !body.message.trim().replace(/\s/g, "")
+    !body.message.trim() ||
     body.message.length > 4000
   ) {
     return Response.json(
