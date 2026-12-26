@@ -78,20 +78,16 @@ describe("Gemini API - Tests de la fonction", () => {
 
   it("refuse un message vide", async () => {
     const response = await sendRequest("POST", {
+      message: "",
+    });
+
+    expect(response.status).toBe(400);
+  });
+
+  it("refuse un message composé uniquement d'espaces", async () => {
+    const response = await sendRequest("POST", {
       message: "   ",
     });
-      it("refuse un message qui n'est pas une chaîne de caractères", async () => {
-    const response = await sendRequest("POST", {
-      message: 12345,
-    });
-          it("refuse une requête sans propriété message", async () => {
-    const response = await sendRequest("POST", {});
-
-    expect(response.status).toBe(400);
-  });
-
-    expect(response.status).toBe(400);
-  });
 
     expect(response.status).toBe(400);
   });
@@ -100,6 +96,20 @@ describe("Gemini API - Tests de la fonction", () => {
     const response = await sendRequest("POST", {
       message: " \t\n\u00A0\u2003 ",
     });
+
+    expect(response.status).toBe(400);
+  });
+
+  it("refuse un message qui n'est pas une chaîne de caractères", async () => {
+    const response = await sendRequest("POST", {
+      message: 12345,
+    });
+
+    expect(response.status).toBe(400);
+  });
+
+  it("refuse une requête sans propriété message", async () => {
+    const response = await sendRequest("POST", {});
 
     expect(response.status).toBe(400);
   });
