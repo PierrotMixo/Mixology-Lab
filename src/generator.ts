@@ -557,7 +557,26 @@ function pickIngredient(items: string[], index: number): string {
 
   return pick(available, index)
 }
+function seededIndex(
+  seed: number,
+  recipeIndex: number,
+  salt: number,
+  length: number
+): number {
+  if (length <= 1) return 0
 
+  let value = (
+    seed ^
+    Math.imul(recipeIndex + 1, 0x9e3779b1) ^
+    salt
+  ) | 0
+
+  value = Math.imul(value ^ (value >>> 16), 0x7feb352d)
+  value = Math.imul(value ^ (value >>> 15), 0x846ca68b)
+  value ^= value >>> 16
+
+  return (value >>> 0) % length
+}
 const cocktailMethods = [
   [
     'Verser les ingrédients liquides dans un shaker rempli de glace.',
@@ -782,27 +801,43 @@ const recognitionNotes = unknownInputs.length > 0
   : ''
 
 
-    const recipes = Array.from({ length: 5 }, (_, i) => {
-    const variant = (safeSeed + i) % 5
+  const recipes = Array.from({ length: 5 }, (_, i) => {
+    const variant = seededIndex(safeSeed, i, 101, 5)
 
     const spirit = actualType === 'cocktail'
-      ? pickIngredient(spec.spirits, variant)
-      : pickIngredient(spec.mockBases, variant)
+      ? pickIngredient(
+          spec.spirits,
+          seededIndex(safeSeed, i, 211, spec.spirits.length)
+        )
+      : pickIngredient(
+          spec.mockBases,
+          seededIndex(safeSeed, i, 223, spec.mockBases.length)
+        )
 
     const accent = actualType === 'cocktail'
-      ? pickIngredient(spec.accents, variant)
-      : pickIngredient(spec.mockAccents, variant)
+      ? pickIngredient(
+          spec.accents,
+          seededIndex(safeSeed, i, 307, spec.accents.length)
+        )
+      : pickIngredient(
+          spec.mockAccents,
+          seededIndex(safeSeed, i, 311, spec.mockAccents.length)
+        )
 
     const acid = pickIngredient(
       spec.acids,
-      (variant + 1) % spec.acids.length
+      seededIndex(safeSeed, i, 401, spec.acids.length)
     )
 
     const sweet = actualType === 'cocktail'
-      ? pickIngredient(spec.sweeteners, (variant + 2) % spec.sweeteners.length)
-      : pickIngredient(spec.mockSweeteners, variant)
-
-    const sparkling = variant === 3
+      ? pickIngredient(
+          spec.sweeteners,
+          seededIndex(safeSeed, i, 503, spec.sweeteners.length)
+        )
+      : pickIngredient(
+          spec.mockSweeteners,
+          seededIndex(safeSeed, i, 601, spec.mockSweeteners.length)
+        )a
 
     const amount = amountFor(i, strength, actualType)
 
@@ -1182,7 +1217,12 @@ export function generateRecipesFromInventory(
           classified,
           role,
           key,
-          variant + recipeIndex,
+          seededIndex(
+  safeSeed,
+  recipeIndex,
+  701 + index,
+  1_000_000
+),
           actualType,
           used,
           selectedBase
