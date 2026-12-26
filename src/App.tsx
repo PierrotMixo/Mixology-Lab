@@ -92,9 +92,41 @@ function compressImage(file: File): Promise<string> {
 export default function App() {
   const [tab, setTab] = useState<Tab>('create')
   const [kind, setKind] = useState<'cocktail'|'mocktail'|'surprise'>('cocktail')
-  const [profile, setProfile] = useState('agrume')
-  const [strength, setStrength] = useState('balanced')
-  const [results, setResults] = useState<Recipe[]>([])
+const [profile, setProfile] = useState('agrume')
+const [strength, setStrength] = useState('balanced')
+
+const [generationCount, setGenerationCount] = useState(() => {
+  try {
+    const stored = Number(
+      localStorage.getItem('mixology-generation-count') || '0'
+    )
+
+    return Number.isSafeInteger(stored) && stored >= 0
+      ? stored
+      : 0
+  } catch {
+    return 0
+  }
+})
+
+const nextGenerationSeed = () => {
+  const next = generationCount + 1
+
+  setGenerationCount(next)
+
+  try {
+    localStorage.setItem(
+      'mixology-generation-count',
+      String(next)
+    )
+  } catch {
+    // La génération reste possible si le stockage est indisponible.
+  }
+
+  return next
+}
+
+const [results, setResults] = useState<Recipe[]>([])
   const [saved, setSaved] = useState<Recipe[]>(loadSaved)
   const [barItems, setBarItems] = useState<BarItem[]>(loadBar)
   const [showAdd, setShowAdd] = useState(false)
@@ -135,13 +167,14 @@ const make = () => {
     kind,
     profile,
     strength,
-    Date.now(),
+    nextGenerationSeed(),
     ingredientText
   )
 
   setResults(generated)
   setTab('create')
 }
+
   const library = useMemo(() => classics.filter(r => (r.name+' '+r.category+' '+r.profile.join(' ')).toLowerCase().includes(search.toLowerCase())), [search])
   const addBarItem = () => {
     if (!barForm.name.trim()) { setNotice('Indique au minimum le nom du produit'); return }
@@ -173,17 +206,12 @@ const makeFromBar = () => {
 }))
 
   const recipes = generateRecipesFromInventory(
-    kind,
-    profile,
-    strength,
-    Date.now(),
-    inventory
-  )
-
-  setStockRecipes(recipes)
-  setTab('bar')
-}
-
+  kind,
+  profile,
+  strength,
+  nextGenerationSeed(),
+  inventory
+)
   const nav = [
     {id:'create' as Tab,label:'Créer',icon:Sparkles},
     {id:'bar' as Tab,label:'Mon Bar',icon:Wine},
