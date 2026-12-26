@@ -120,3 +120,50 @@ describe('Mode Surprise avec inventaire', () => {
     }
   })
 })
+describe('Diversité des générations', () => {
+  const getBatchSignature = (
+    recipes: ReturnType<typeof generateRecipes>
+  ) =>
+    recipes
+      .map(recipe =>
+        recipe.ingredients
+          .map(ingredient => ingredient.name.toLowerCase().trim())
+          .sort()
+          .join('|')
+      )
+      .sort()
+      .join('||')
+
+  it.each([
+    'agrume',
+    'fruite',
+    'floral',
+    'amer',
+    'epice',
+    'boise',
+    'herbace',
+    'gourmand',
+    'sec',
+    'frais',
+  ])(
+    'propose une nouvelle composition au cycle suivant pour le profil %s',
+    profile => {
+      const firstBatch = generateRecipes(
+        'cocktail',
+        profile,
+        'balanced',
+        7001
+      )
+
+      const secondBatch = generateRecipes(
+        'cocktail',
+        profile,
+        'balanced',
+        7002
+      )
+
+      expect(getBatchSignature(firstBatch))
+        .not.toBe(getBatchSignature(secondBatch))
+    }
+  )
+})
