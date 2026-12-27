@@ -871,7 +871,7 @@ const sweetAmount = normalize(sweet).includes('solution saline')
           amount: 'À doser après essai',
         })),
     ]
-
+const sparkling = variant === 3
     if (sparkling) {
       ingredients.push({
         name: 'Eau pétillante',
