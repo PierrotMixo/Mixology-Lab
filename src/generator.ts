@@ -646,6 +646,8 @@ const names = [
   'Rivage',
   'Herbier',
   'Empreinte',
+  'Pas de putain de mojito',
+  'Le Dahmer'
 ]
 
 
